@@ -9,6 +9,11 @@ DARK_DIR = MODELS_DIR / "dark_pattern_model"
 BASELINE_PATH = MODELS_DIR / "baseline_opp115.joblib"
 SAMPLES_DIR = ROOT / "samples"
 
+# when a model is not in models/, it is downloaded from these Hugging Face repositories and cached
+PRACTICE_REPO = os.environ.get("AUDITOR_PRACTICE_REPO", "potukuchidurgesh/privacy-policy-auditor-practice")
+DARK_REPO = os.environ.get("AUDITOR_DARK_REPO", "potukuchidurgesh/privacy-policy-auditor-dark-patterns")
+BASELINE_FILE = "baseline_opp115.joblib"
+
 
 def pick_device():
     # AUDITOR_DEVICE=cpu forces the CPU, which is slower but gives exactly the evaluation numbers
@@ -25,6 +30,10 @@ def pick_device():
 def models_available():
     return (PRACTICE_DIR / "settings.json").exists() and (DARK_DIR / "settings.json").exists() \
         and BASELINE_PATH.exists()
+
+
+def model_source():
+    return "local folder" if models_available() else "Hugging Face"
 
 
 def list_samples():

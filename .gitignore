@@ -10,3 +10,5 @@ __pycache__/
 models/*
 !models/README.md
 samples/private/
+scripts/upload_models.py
+scripts/link_models.sh

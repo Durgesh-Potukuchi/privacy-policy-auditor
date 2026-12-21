@@ -47,7 +47,6 @@ the mean over four different train/test split protocols.
     api/          FastAPI server, listens on 127.0.0.1 only
     models/       trained models, not stored in Git (see models/README.md)
     samples/      sample policy written for testing
-    scripts/      helper scripts
     tests/        unit, API and model tests
 
 ## Setup
@@ -58,18 +57,27 @@ Python 3.12 is required.
     source .venv/bin/activate
     pip install -r requirements.txt
 
-Put the trained models in models/ as described in models/README.md, or link them:
+## Models
 
-    bash scripts/link_models.sh /path/to/data
+The two fine-tuned models are hosted on Hugging Face:
+
+- potukuchidurgesh/privacy-policy-auditor-practice (also holds the TF-IDF baseline)
+- potukuchidurgesh/privacy-policy-auditor-dark-patterns
+
+On the first run they are downloaded automatically (about 1 GB) and cached, so later runs work
+offline. If models/ holds a local copy, that copy is used instead and nothing is downloaded.
+See models/README.md for the local layout.
 
 ## Run
 
-    python -m pytest -q                       # tests that need models are skipped if they are missing
+    python -m pytest -q                       # tests that need local models are skipped if they are missing
+    AUDITOR_TEST_HUB=1 python -m pytest tests/test_hub.py   # checks loading from Hugging Face
     streamlit run app/streamlit_app.py        # web app on localhost:8501
     uvicorn api.server:app --port 8000        # API on 127.0.0.1:8000, docs at /docs
 
 On Apple silicon the models run on the GPU (MPS). Set AUDITOR_DEVICE=cpu to reproduce the evaluation
-numbers exactly. Set AUDITOR_MODELS_DIR to load the models from another folder.
+numbers exactly. Set AUDITOR_MODELS_DIR to load the models from another folder, or
+AUDITOR_PRACTICE_REPO and AUDITOR_DARK_REPO to use other Hugging Face repositories.
 
 ## API
 

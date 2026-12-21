@@ -2,38 +2,47 @@ import os
 import json
 import joblib
 import torch
+from huggingface_hub import hf_hub_download
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
-from auditor.config import PRACTICE_DIR, DARK_DIR, BASELINE_PATH, pick_device
+from auditor.config import PRACTICE_DIR, DARK_DIR, BASELINE_PATH, PRACTICE_REPO, DARK_REPO, BASELINE_FILE, pick_device
 
 BATCH = 16
 
 _cache = {}
 
 
-def load_transformer(folder):
+def load_transformer(folder, repo):
     key = str(folder)
     if key not in _cache:
-        with open(os.path.join(folder, "settings.json"), encoding="utf-8") as f:
+        # a local copy is used when there is one, otherwise the model comes from Hugging Face
+        if os.path.exists(os.path.join(folder, "settings.json")):
+            source = str(folder)
+            settings_path = os.path.join(folder, "settings.json")
+        else:
+            source = repo
+            settings_path = hf_hub_download(repo, "settings.json")
+        with open(settings_path, encoding="utf-8") as f:
             settings = json.load(f)
         device = pick_device()
-        tokenizer = AutoTokenizer.from_pretrained(folder)
-        model = AutoModelForSequenceClassification.from_pretrained(folder).to(device)
+        tokenizer = AutoTokenizer.from_pretrained(source)
+        model = AutoModelForSequenceClassification.from_pretrained(source).to(device)
         model.eval()
         _cache[key] = {"tokenizer": tokenizer, "model": model, "settings": settings, "device": device}
     return _cache[key]
 
 
 def load_practice_model():
-    return load_transformer(PRACTICE_DIR)
+    return load_transformer(PRACTICE_DIR, PRACTICE_REPO)
 
 
 def load_dark_model():
-    return load_transformer(DARK_DIR)
+    return load_transformer(DARK_DIR, DARK_REPO)
 
 
 def load_baseline():
     if "baseline" not in _cache:
-        _cache["baseline"] = joblib.load(BASELINE_PATH)
+        path = BASELINE_PATH if BASELINE_PATH.exists() else hf_hub_download(PRACTICE_REPO, BASELINE_FILE)
+        _cache["baseline"] = joblib.load(path)
     return _cache["baseline"]
 
 

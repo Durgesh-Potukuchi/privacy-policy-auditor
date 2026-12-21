@@ -27,11 +27,12 @@ def cached_fetch(url):
     return web.fetch_html(url)
 
 
-if not config.models_available():
-    st.error("Trained models not found in %s. See the Models section of the README." % config.MODELS_DIR)
+try:
+    device = load_models()
+except Exception as e:
+    st.error("Could not load the models from the %s: %s" % (config.model_source(), e))
+    st.caption("See the Models section of the README.")
     st.stop()
-
-device = load_models()
 
 st.title("Privacy Policy Auditor")
 st.caption("Privacy policy audit and dark pattern detection with fine-tuned PrivBERT models.")
@@ -42,6 +43,7 @@ with st.sidebar:
                         help="The paper reports the plain 0.5 cut-off. Tuned thresholds changed almost nothing.")
     dark_threshold = st.slider("Dark pattern cut-off", 0.05, 0.95, 0.5, 0.05)
     st.write("Running on:", device)
+    st.write("Models from:", config.model_source())
     st.write("Practice model: PrivBERT, micro F1 0.847 on OPP-115")
     st.write("Dark pattern model: PrivBERT, accuracy 0.971 on the EC set")
 
