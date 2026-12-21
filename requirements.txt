@@ -1,0 +1,27 @@
+# Python 3.12. numpy stays at 1.26.4 because the evaluation numbers were produced with it,
+# and pyarrow 18.1.0 is the newest version that still works with numpy 1.x.
+
+numpy==1.26.4
+pandas==3.0.5
+scipy==1.14.1
+scikit-learn==1.5.2
+joblib==1.4.2
+threadpoolctl==3.5.0
+
+# transformers stays at 4.46.3, the version the models were fine-tuned with
+torch==2.15.0
+transformers==4.46.3
+tokenizers==0.20.3
+huggingface-hub==0.36.2
+safetensors==0.4.5
+
+streamlit==1.68.0
+pyarrow==18.1.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+
+fastapi==0.168.4
+uvicorn==0.54.0
+httpx==0.29.0
+
+pytest==8.3.3

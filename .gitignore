@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+._*
+.vscode/
+.streamlit/secrets.toml
+
+# trained models and real-world policies stay out of Git
+models/*
+!models/README.md
+samples/private/
