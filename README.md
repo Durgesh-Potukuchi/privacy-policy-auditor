@@ -22,12 +22,36 @@ detection. The models were fine-tuned and evaluated by me and are hosted on Hugg
 You need Python 3.12 (3.11 and 3.13 will not work with the pinned packages), about 3 GB of free disk
 space and an internet connection for the first run.
 
+Getting Python 3.12:
+
+- macOS: `brew install python@3.12`, or the installer from python.org
+- Windows: the 3.12 installer from python.org (tick "Add python.exe to PATH")
+- Ubuntu / Debian: `sudo apt install python3.12 python3.12-venv`
+
+macOS and Linux:
+
     git clone https://github.com/Durgesh-Potukuchi/privacy-policy-auditor.git
     cd privacy-policy-auditor
     python3.12 -m venv .venv
-    source .venv/bin/activate          # on Windows: .venv\Scripts\activate
+    source .venv/bin/activate
     pip install -r requirements.txt
     streamlit run app/streamlit_app.py
+
+Windows (PowerShell):
+
+    git clone https://github.com/Durgesh-Potukuchi/privacy-policy-auditor.git
+    cd privacy-policy-auditor
+    py -3.12 -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+    streamlit run app/streamlit_app.py
+
+On Linux and Windows, `pip install` downloads PyTorch with GPU libraries (2 to 3 GB), so the first
+install can take a while. On a machine without an NVIDIA GPU you can save space by installing the
+CPU-only build first:
+
+    pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+    pip install -r requirements.txt
 
 The app opens at http://localhost:8501. Choose "Sample policy" in the Policy audit tab and press
 Analyse policy to see it work.
@@ -139,6 +163,10 @@ full data with the selected settings.
   continues from where it stopped.
 - **"Could not load the models"** with no internet: the models must be downloaded once before offline
   use works.
+- **401 or "Repository not found"** while downloading: the model repositories on Hugging Face are not
+  public yet, or the name in AUDITOR_PRACTICE_REPO / AUDITOR_DARK_REPO is wrong.
+- **PowerShell refuses to run the activate script**: run
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again.
 - **Web address does not load in the app**: some sites block automated requests. Copy the policy text
   and use Paste text instead.
 
