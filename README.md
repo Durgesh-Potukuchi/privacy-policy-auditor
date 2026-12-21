@@ -123,6 +123,48 @@ A local copy needs this layout (see models/README.md):
         dark_pattern_model/      Hugging Face model folder with settings.json
         baseline_opp115.joblib
 
+## Using your own models
+
+The app is not tied to these two models. Any model in the same format can be used instead, for example
+one fine-tuned from another base model, on another dataset or for another language.
+
+From Hugging Face:
+
+    export AUDITOR_PRACTICE_REPO="your-username/your-practice-model"
+    export AUDITOR_DARK_REPO="your-username/your-dark-pattern-model"
+    streamlit run app/streamlit_app.py
+
+From a local folder:
+
+    export AUDITOR_MODELS_DIR="/path/to/your/models"
+    streamlit run app/streamlit_app.py
+
+On Windows PowerShell, use `$env:AUDITOR_PRACTICE_REPO = "..."` instead of `export`.
+
+What each model has to provide:
+
+| Model | Format | settings.json |
+| --- | --- | --- |
+| Practice model | Hugging Face text-classification model with one output per category, read with a sigmoid (multi-label). Any number of categories works. | `categories`: category names in output order. `max_len`: maximum tokens. `thresholds` (optional): one cut-off per category, used by the tuned-threshold option. |
+| Dark pattern model | Hugging Face text-classification model with two outputs, read with a softmax. | `classes`: class names in output order, where `"1"` means dark pattern. `max_len`: maximum tokens. |
+| Baseline | `baseline_opp115.joblib`: a dictionary with `model` (a scikit-learn model with `predict_proba`) and `categories`. | none |
+
+Example settings.json for a practice model:
+
+    {
+      "categories": ["First Party Collection/Use", "Third Party Sharing/Collection", "Data Retention"],
+      "max_len": 512,
+      "thresholds": [0.5, 0.5, 0.5]
+    }
+
+When the models come from Hugging Face, settings.json must sit in the root of each model repository,
+and the baseline file in the root of the practice model repository. In a local folder, use the layout
+shown under Settings.
+
+The baseline is currently loaded at start-up, so it has to be present even if you only want the
+transformer models. The test suite expects the ten OPP-115 categories, so tests may fail with other
+categories even when the app works.
+
 ## Results
 
 Practice classification was evaluated with 5 policy-grouped folds and 3 seeds. The dark pattern figure is
