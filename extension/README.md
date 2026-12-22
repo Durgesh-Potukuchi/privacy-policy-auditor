@@ -9,7 +9,8 @@ machine. Setting up the project itself is described in the [main README](../READ
 The popup has a status badge, a Settings button and two tabs.
 
 The badge says Connected when the local API answers. When it does not, the popup shows "API
-unreachable" with a Retry button, and the action buttons stay disabled.
+unreachable" with a Retry button, and the action buttons stay disabled. If the API runs but its models
+could not be loaded, the card says "Models not loaded" instead.
 
 Dark patterns tab:
 

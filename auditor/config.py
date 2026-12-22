@@ -89,8 +89,7 @@ def pick_device():
 
 
 def models_available():
-    return (PRACTICE_DIR / "settings.json").exists() and (DARK_DIR / "settings.json").exists() \
-        and BASELINE_PATH.exists()
+    return (PRACTICE_DIR / "settings.json").exists() and (DARK_DIR / "settings.json").exists()
 
 
 def model_source():

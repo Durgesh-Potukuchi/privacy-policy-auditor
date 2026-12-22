@@ -38,11 +38,11 @@ async function testConnection() {
   show("loading", "Connecting...");
   try {
     const r = await fetch(s.apiUrl + "/health");
+    if (r.status === 503) throw new Error("models");
     if (!r.ok) throw new Error("status " + r.status);
-    const d = await r.json();
     show("good", "Connected.");
   } catch (e) {
-    show("error", "API unreachable.");
+    show("error", e.message === "models" ? "Models not loaded." : "API unreachable.");
   }
 }
 

@@ -1,0 +1,32 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages (CPU-only PyTorch)
+        run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Run the tests
+        run: python -m pytest -q
+
+      - name: Check the extension scripts
+        run: for f in extension/*.js; do node --check "$f"; done
+
+      - name: Check the JSON files
+        run: python -c "import json,glob; [json.load(open(f)) for f in ['extension/manifest.json', 'samples/pages/expected.json'] + glob.glob('auditor/data/*.json')]"

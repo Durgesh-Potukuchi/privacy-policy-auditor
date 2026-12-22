@@ -1,5 +1,7 @@
 # Privacy Policy Auditor
 
+[![Tests](https://github.com/Durgesh-Potukuchi/privacy-policy-auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/Durgesh-Potukuchi/privacy-policy-auditor/actions/workflows/tests.yml)
+
 Privacy Policy Auditor reads a website's privacy policy and reports which data practices it covers and
 which it never mentions. It also checks shopping pages for manipulative interface text, known as dark
 patterns. Everything runs on your own machine: a Streamlit web app, a local REST API and a browser
@@ -220,7 +222,8 @@ page.
 Using it:
 
 - The badge at the top of the popup says Connected when the API answers. When it does not, the popup
-  shows "API unreachable" with a Retry button.
+  shows "API unreachable" with a Retry button, or "Models not loaded" when the API runs but its models
+  could not be loaded.
 - Dark patterns tab: Scan this page outlines the dark patterns in red, each with its type and
   confidence. Click an item to jump to it on the page. Texts the model scores high without a known cue
   are listed under Needs review and are not outlined. Clear highlights removes the outlines.
@@ -332,9 +335,14 @@ policy audits matched the ground truth, and all the other checks passed.
 | tests/test_analysis.py | the policy audit and dark pattern check with the models |
 | tests/test_api.py | every API endpoint, bad requests and the CORS rule |
 | tests/test_evaluate.py | the evaluation script's matching and scoring, checked against the manual run of 22 Dec 2026 |
+| tests/test_models.py | settings.json checks, clear errors for broken or missing models, the optional baseline, model names, and the API starting without models |
 | tests/test_hub.py | downloading and loading the models from Hugging Face |
 
-Tests that need the models are skipped unless a local copy is in `models/`. The Hugging Face test
+Tests that need the models are skipped unless a local copy is in `models/`.
+
+The same tests run on GitHub Actions on every push and pull request (`.github/workflows/tests.yml`),
+with CPU-only PyTorch and without the models. The workflow also checks the extension scripts for syntax
+errors and that every JSON file parses. The badge at the top of this README shows the latest result. The Hugging Face test
 downloads about 1 GB and runs only when asked for:
 
     AUDITOR_TEST_HUB=1 python -m pytest tests/test_hub.py -q
@@ -418,14 +426,15 @@ What each model has to provide:
 
 | Model | Format | settings.json |
 | --- | --- | --- |
-| Practice model | Hugging Face text-classification model with one output per category, read with a sigmoid (multi-label). Any number of categories works | `categories`: category names in output order. `max_len`: maximum tokens. `thresholds` (optional): one cut-off per category, used by the tuned-threshold option. `name` (optional): the name shown in the app |
-| Dark pattern model | Hugging Face text-classification model with two outputs, read with a softmax | `classes`: class names in output order, where `"1"` means dark pattern. `max_len`: maximum tokens |
-| Baseline | `baseline_opp115.joblib`: a dictionary with `model` (a scikit-learn model with `predict_proba`), `categories` and optionally `name` | none |
+| Practice model | Hugging Face text-classification model with one output per category, read with a sigmoid (multi-label). Any number of categories works | Required: `categories` (category names in output order) and `max_len` (maximum tokens). Optional: `thresholds` (one cut-off per category, for the tuned-threshold option), `name` (the name shown in the app) and `baseline_name` (the name shown for the baseline) |
+| Dark pattern model | Hugging Face text-classification model with two outputs, read with a softmax | Required: `classes` (class names in output order, where `"1"` means dark pattern) and `max_len` (maximum tokens). Optional: `name` |
+| Baseline (optional) | `baseline_opp115.joblib`: a dictionary with `model` (a scikit-learn model with `predict_proba`), `categories` and optionally `name` | none |
 
 Example settings.json for a practice model:
 
     {
       "name": "PrivBERT",
+      "baseline_name": "TF-IDF + Logistic Regression",
       "categories": ["First Party Collection/Use", "Third Party Sharing/Collection", "Data Retention"],
       "max_len": 512,
       "thresholds": [0.5, 0.5, 0.5]
@@ -435,9 +444,12 @@ When the models come from Hugging Face, settings.json must sit in the root of ea
 and the baseline file in the root of the practice model repository. If you use other categories, add
 their descriptions to auditor/data/categories.json so the extension can show them.
 
-The baseline is currently loaded at start-up, so it has to be present even if you only want the
-transformer models. The test suite expects the ten OPP-115 categories, so some tests may fail with other
-categories even when the app works.
+Each settings.json is checked when the models load. A missing or invalid file, a missing key or a
+wrong type stops loading with a plain message ("Could not load the models." in the app, "Models not
+loaded." from the API and the extension), and the exact reason is printed in the terminal. The baseline is
+optional: without it the app and the API work normally and only the Compare models tab is turned off.
+The test suite expects the ten OPP-115 categories, so some tests may fail with other categories even
+when the app works.
 
 ## How the policy audit works
 
@@ -510,6 +522,7 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
         pages/          test pages with their ground truth (index.html, expected.json)
     results/            recorded test runs and evaluation reports
     tests/              automated tests
+    .github/workflows/  the GitHub Actions test workflow
 
 ## Troubleshooting
 
@@ -521,6 +534,8 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
 | 401 or "Repository not found" while downloading | The name in AUDITOR_PRACTICE_REPO or AUDITOR_DARK_REPO is wrong, or the repository is private |
 | PowerShell refuses to run the activate script | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again |
 | A web address does not load in the app | Some sites block automated requests. Paste the policy text instead |
+| The app says "Could not load the models." or the extension says "Models not loaded" | The terminal running the app or the API shows the reason, for example a missing key in settings.json |
+| The Compare models tab says "Baseline model not available." | The baseline file is missing from models/ and from the Hugging Face repository. Everything else still works |
 | The extension says API unreachable | Start the API, then press Retry. If it runs on another port, set that address in the extension's Settings |
 | The extension cannot read a page | Browser pages, settings and add-on stores are protected. Local files must be served over http as shown under Test pages |
 | A test page does not open | The page server is not running, or it was started from another folder. Start it from the repository root |
@@ -553,9 +568,6 @@ Planned work, roughly in order:
    pattern type directly, and calibrate the scores so that a 99% really means 99%. A new model replaces
    the current one only if it scores at least as well on the EC benchmark.
 3. Wider coverage. Sneaking, pre-ticked options, obstruction and consent-banner dark patterns.
-4. Optional baseline and clearer start-up errors. Start without the TF-IDF baseline, with only the
-   Compare models tab turned off, and a clear message for a missing or incomplete settings.json.
-5. Continuous integration. Run the tests on every push with GitHub Actions.
-6. Docker. `docker compose up` to start the app and the API together.
-7. Regulation checks. Map the audit results to the duties of India's Digital Personal Data Protection
+4. Docker. `docker compose up` to start the app and the API together.
+5. Regulation checks. Map the audit results to the duties of India's Digital Personal Data Protection
    Act 2023, such as notice, consent, retention and grievance redressal.

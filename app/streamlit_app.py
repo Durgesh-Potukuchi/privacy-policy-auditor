@@ -13,8 +13,8 @@ st.set_page_config(page_title="Privacy Policy Auditor", layout="wide")
 
 @st.cache_resource(show_spinner="Loading models...")
 def load_models():
-    models.load_all()
-    return config.pick_device()
+    has_baseline = models.load_all()
+    return config.pick_device(), has_baseline
 
 
 @st.cache_data(show_spinner=False)
@@ -28,7 +28,7 @@ def cached_fetch(url):
 
 
 try:
-    device = load_models()
+    device, has_baseline = load_models()
 except Exception as e:
     print("Model loading failed:", e)
     st.error("Could not load the models.")
@@ -142,24 +142,27 @@ with tab_audit:
                            "application/json")
 
 with tab_compare:
-    name, text = get_policy_text("compare")
-    if st.button("Compare", type="primary", disabled=not text.strip()):
-        with st.spinner("Analysing..."):
-            base = cached_analysis(text, "baseline", False)
-            priv = cached_analysis(text, "transformer", tuned)
-        st.session_state["compare"] = (name, base, priv)
+    if not has_baseline:
+        st.info("Baseline model not available.")
+    else:
+        name, text = get_policy_text("compare")
+        if st.button("Compare", type="primary", disabled=not text.strip()):
+            with st.spinner("Analysing..."):
+                base = cached_analysis(text, "baseline", False)
+                priv = cached_analysis(text, "transformer", tuned)
+            st.session_state["compare"] = (name, base, priv)
 
-    if "compare" in st.session_state:
-        name, base, priv = st.session_state["compare"]
-        st.subheader("Comparison for " + name)
-        table = pd.DataFrame({base["model"]: base["category_counts"], priv["model"]: priv["category_counts"]})
-        st.dataframe(table, width="stretch")
-        st.bar_chart(table, horizontal=True, stack=False)
-        summary = pd.DataFrame({
-            base["model"]: [str(base["n_segments"]), "%.1f%%" % (100 * base["no_category_share"]), str(base["seconds"])],
-            priv["model"]: [str(priv["n_segments"]), "%.1f%%" % (100 * priv["no_category_share"]), str(priv["seconds"])],
-        }, index=["segments", "no category", "seconds"])
-        st.dataframe(summary, width="stretch")
+        if "compare" in st.session_state:
+            name, base, priv = st.session_state["compare"]
+            st.subheader("Comparison for " + name)
+            table = pd.DataFrame({base["model"]: base["category_counts"], priv["model"]: priv["category_counts"]})
+            st.dataframe(table, width="stretch")
+            st.bar_chart(table, horizontal=True, stack=False)
+            summary = pd.DataFrame({
+                base["model"]: [str(base["n_segments"]), "%.1f%%" % (100 * base["no_category_share"]), str(base["seconds"])],
+                priv["model"]: [str(priv["n_segments"]), "%.1f%%" % (100 * priv["no_category_share"]), str(priv["seconds"])],
+            }, index=["segments", "no category", "seconds"])
+            st.dataframe(summary, width="stretch")
 
 with tab_dark:
     mode = st.radio("Input", ["Type strings, one per line", "Web address"], horizontal=True)

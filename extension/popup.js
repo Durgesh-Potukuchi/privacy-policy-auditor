@@ -67,6 +67,7 @@ async function checkApi() {
   $("status-text").textContent = "Checking";
   try {
     const r = await fetch(settings.apiUrl + "/health");
+    if (r.status === 503) throw new Error("models");
     if (!r.ok) throw new Error("status " + r.status);
     const d = await r.json();
     server = d.settings;
@@ -79,6 +80,7 @@ async function checkApi() {
     apiReady = false;
     pill.className = "pill bad";
     $("status-text").textContent = "Offline";
+    $("offline-title").textContent = e.message === "models" ? "Models not loaded" : "API unreachable";
     $("offline").hidden = false;
   }
   setButtons();

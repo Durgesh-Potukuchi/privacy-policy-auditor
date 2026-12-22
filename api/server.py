@@ -8,10 +8,21 @@ from auditor.analysis import analyse_policy, check_dark_patterns
 
 @asynccontextmanager
 async def lifespan(app):
-    # both models are loaded once at start-up so the first request is not slow
-    models.load_practice_model()
-    models.load_dark_model()
+    # both models are loaded once at start-up so the first request is not slow. If they cannot be
+    # loaded the API still starts and answers every request with 503, and the reason goes to the log.
+    app.state.ready = False
+    try:
+        models.load_practice_model()
+        models.load_dark_model()
+        app.state.ready = True
+    except models.ModelError as e:
+        print("Model loading failed:", e)
     yield
+
+
+def require_models():
+    if not app.state.ready:
+        raise HTTPException(503, "Models not loaded.")
 
 
 app = FastAPI(title="Privacy Policy Auditor API", lifespan=lifespan)
@@ -38,12 +49,14 @@ class DarkRequest(BaseModel):
 
 @app.get("/health")
 def health():
+    require_models()
     return {"status": "ok", "device": config.pick_device(), "categories": models.get_categories(),
             "settings": config.public_settings()}
 
 
 @app.post("/analyse")
 def analyse(req: PolicyRequest):
+    require_models()
     if not req.text.strip():
         raise HTTPException(400, "Text is empty.")
     if len(req.text) > config.MAX_CHARS:
@@ -53,6 +66,7 @@ def analyse(req: PolicyRequest):
 
 @app.post("/dark-patterns")
 def dark_patterns(req: DarkRequest):
+    require_models()
     if len(req.texts) > config.MAX_STRINGS:
         raise HTTPException(413, "Too many texts.")
     if req.threshold is not None and not 0 < req.threshold < 1:
