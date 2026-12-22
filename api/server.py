@@ -36,6 +36,7 @@ class PolicyRequest(BaseModel):
 class DarkRequest(BaseModel):
     texts: list[str]
     threshold: float = 0.5
+    use_rules: bool = True
 
 
 @app.get("/health")
@@ -58,5 +59,9 @@ def dark_patterns(req: DarkRequest):
         raise HTTPException(413, "more than %d strings" % MAX_STRINGS)
     if not 0 < req.threshold < 1:
         raise HTTPException(400, "threshold must be between 0 and 1")
-    res = check_dark_patterns(req.texts, req.threshold)
-    return {"n_checked": len(res), "n_flagged": sum(1 for r in res if r["flagged"]), "results": res}
+    res = check_dark_patterns(req.texts, req.threshold, req.use_rules)
+    return {"n_checked": len(res),
+            "n_flagged": sum(1 for r in res if r["status"] == "dark"),
+            "n_review": sum(1 for r in res if r["status"] == "review"),
+            "n_skipped": sum(1 for r in res if r["status"] == "skipped"),
+            "results": res}

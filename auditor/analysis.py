@@ -2,6 +2,7 @@ import re
 import time
 from auditor.splitter import split_policy, clean_page_text
 from auditor.evidence import check_quote
+from auditor.rules import cue_type, skip_reason
 from auditor.models import practice_probs, dark_probs, get_categories, get_thresholds
 
 MODEL_NAMES = {"privbert": "PrivBERT", "baseline": "TF-IDF + Logistic Regression"}
@@ -72,7 +73,28 @@ def analyse_policy(text, model_name="privbert", tuned=False):
     }
 
 
-def check_dark_patterns(texts, threshold=0.5):
+def check_dark_patterns(texts, threshold=0.5, use_rules=True):
+    # status is "dark" (model confident and a known cue present), "review" (model confident, no cue),
+    # "ok" (model not confident) or "skipped" (prices, product details and single words, never sent to the model).
+    # use_rules=False gives the plain model output, as in the evaluation.
     texts = [t.strip() for t in texts if t.strip()]
-    probs = dark_probs(texts)
-    return [{"text": t, "probability": round(p, 4), "flagged": p >= threshold} for t, p in zip(texts, probs)]
+    results = []
+    to_check = []
+    for t in texts:
+        reason = skip_reason(t) if use_rules else None
+        r = {"text": t, "probability": None, "flagged": False, "status": "skipped", "type": None, "reason": reason}
+        results.append(r)
+        if reason is None:
+            to_check.append(r)
+    probs = dark_probs([r["text"] for r in to_check])
+    for r, p in zip(to_check, probs):
+        r["probability"] = round(p, 4)
+        r["type"] = cue_type(r["text"])
+        if p < threshold:
+            r["status"] = "ok"
+        elif r["type"] or not use_rules:
+            r["status"] = "dark"
+            r["flagged"] = True
+        else:
+            r["status"] = "review"
+    return results

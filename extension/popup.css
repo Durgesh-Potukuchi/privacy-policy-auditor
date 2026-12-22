@@ -325,10 +325,34 @@ details.cat summary:hover { background: var(--surface); border-radius: var(--rad
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-footer {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+.type {
+  display: inline-block;
+  margin-top: 4px;
+  border-radius: 999px;
+  padding: 0 8px;
   font-size: 11px;
+  font-weight: 600;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge.review { background: var(--warn-bg); color: #8a6100; }
+@media (prefers-color-scheme: dark) { .badge.review { color: #f2d27a; } }
+
+details.review-box {
+  margin-top: 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px 8px;
+}
+
+details.review-box summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--muted);
 }
+
+details.review-box .list { margin-top: 8px; }
+details.review-box .note { margin-top: 6px; }
+body { padding-bottom: 14px; }

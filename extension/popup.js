@@ -196,10 +196,11 @@ async function scanPage() {
     }
     darkOut.replaceChildren(loading("Checking " + strings.length + " texts..."));
     const data = await postJson("/dark-patterns", { texts: strings, threshold: THRESHOLD });
-    const flagged = data.results.filter(function (r) { return r.flagged; })
-      .sort(function (a, b) { return b.probability - a.probability; });
+    const byScore = function (a, b) { return b.probability - a.probability; };
+    const flagged = data.results.filter(function (r) { return r.status === "dark"; }).sort(byScore);
+    const review = data.results.filter(function (r) { return r.status === "review"; }).sort(byScore);
     await runInPage(function (items) { return window.__ppa.highlight(items); }, [flagged]);
-    const result = { checked: data.n_checked, flagged: flagged };
+    const result = { checked: data.n_checked, skipped: data.n_skipped || 0, flagged: flagged, review: review };
     renderDark(result);
     saveState({ dark: result, activeTab: "dark" });
   } catch (e) {
@@ -209,31 +210,54 @@ async function scanPage() {
   }
 }
 
+function jumpTo(text) {
+  runInPage(function (t) { return window.__ppa.scrollTo(t); }, [text]).catch(function () {});
+}
+
+function patternRow(f, review) {
+  const row = el("button", "row");
+  row.title = "Show on the page";
+  const left = el("span", "row-text");
+  left.append(el("span", "", f.text));
+  if (f.type) {
+    left.append(el("br"));
+    left.append(el("span", "type", f.type));
+  }
+  row.append(left, el("span", "badge" + (review ? " review" : ""), percent(f.probability)));
+  row.addEventListener("click", function () { jumpTo(f.text); });
+  return row;
+}
+
 function renderDark(result) {
+  const review = result.review || [];
   const stats = el("div", "stats");
-  const share = result.checked ? percent(result.flagged.length / result.checked) : "0%";
-  stats.append(stat(result.checked, "texts checked"),
-    stat(result.flagged.length, "flagged", result.flagged.length > 0),
-    stat(share, "of the texts"));
+  stats.append(stat(result.checked, "texts on page"),
+    stat(result.flagged.length, "dark patterns", result.flagged.length > 0),
+    stat(review.length, "need review"));
 
   const parts = [stats];
   if (!result.flagged.length) {
     parts.push(message("good", "No likely dark patterns found on this page."));
   } else {
-    parts.push(sectionTitle("Possible dark patterns", "confidence"));
+    parts.push(sectionTitle("Dark patterns found", "confidence"));
     const list = el("div", "list");
-    for (const f of result.flagged) {
-      const row = el("button", "row");
-      row.title = "Show on the page";
-      row.append(el("span", "row-text", f.text), el("span", "badge", percent(f.probability)));
-      row.addEventListener("click", function () {
-        runInPage(function (t) { return window.__ppa.scrollTo(t); }, [f.text]).catch(function () {});
-      });
-      list.append(row);
-    }
+    for (const f of result.flagged) list.append(patternRow(f, false));
     parts.push(list);
-    parts.push(el("p", "note", "Outlined in red on the page. Click an item to jump to it. These are model predictions for a person to review."));
+    parts.push(el("p", "note", "Outlined in red on the page. Click an item to jump to it."));
   }
+
+  if (review.length) {
+    const box = el("details", "review-box");
+    box.append(el("summary", "", "Needs review (" + review.length + ")"));
+    box.append(el("p", "note", "The model scored these high, but they have none of the usual signs of a dark pattern. Usually ordinary marketing text."));
+    const list = el("div", "list");
+    for (const f of review) list.append(patternRow(f, true));
+    box.append(list);
+    parts.push(box);
+  }
+
+  parts.push(el("p", "note", (result.skipped ? result.skipped + " prices, product details and single words were skipped. " : "") +
+    "These are model predictions for a person to review."));
   darkOut.replaceChildren.apply(darkOut, parts);
 }
 

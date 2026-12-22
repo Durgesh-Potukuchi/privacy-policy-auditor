@@ -63,7 +63,8 @@ if (!window.__ppa) {
         for (const el of elementsByText.get(item.text.toLowerCase()) || []) {
           el.classList.add("ppa-flag");
           el.dataset.ppaOldTitle = el.getAttribute("title") || "";
-          el.setAttribute("title", "Possible dark pattern (" + item.probability.toFixed(2) + ")");
+          el.setAttribute("title", "Possible dark pattern" + (item.type ? ": " + item.type : "") +
+            " (" + Math.floor(item.probability * 100) + "%)");
           count++;
         }
       }

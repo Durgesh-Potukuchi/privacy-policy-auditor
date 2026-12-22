@@ -32,7 +32,8 @@ def test_dark_pattern_output():
     res = check_dark_patterns(["Only 2 left in stock!", "", "Add to cart"])
     assert len(res) == 2
     for r in res:
-        assert r["flagged"] == (r["probability"] >= 0.5)
+        assert r["status"] in ("dark", "review", "ok", "skipped")
+        assert r["flagged"] == (r["status"] == "dark")
 
 
 @needs_real_models
@@ -48,6 +49,7 @@ def test_sample_policy_categories():
 def test_dark_pattern_ranking():
     res = check_dark_patterns(["Hurry! Only 2 left in stock", "Cotton shirt, machine washable"])
     assert res[0]["probability"] > res[1]["probability"] and res[0]["flagged"]
+    assert res[0]["type"] in ("Urgency", "Scarcity")
 
 
 @needs_real_models

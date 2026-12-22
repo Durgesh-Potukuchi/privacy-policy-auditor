@@ -6,8 +6,15 @@ The popup has two tabs, **Dark patterns** and **Privacy policy**, and a status b
 local API is connected. If it is offline, the popup shows the command to start it.
 
 - **Scan this page**: reads the short visible texts on the page (buttons, banners, timers,
-  labels), sends them to the API and outlines the likely dark patterns in red. Click an item in the list
-  to scroll to it. **Clear highlights** removes the outlines.
+  labels), sends them to the API and outlines the likely dark patterns in red, each with its type
+  (Urgency, Scarcity, Social proof or Confirmshaming). Click an item in the list to scroll to it.
+  **Clear highlights** removes the outlines.
+
+  The model alone also scores ordinary text such as prices and product details as dark patterns, so the
+  API combines it with simple rules (auditor/rules.py): prices, product details and single words are
+  skipped, and a text is reported as a dark pattern only when the model is confident and it contains a
+  known cue. Texts the model scores high without any cue are listed under "Needs review" and are not
+  outlined.
 - **Audit privacy policy**: on a privacy policy page, sends the policy text to the API and lists the
   practice categories it covers, each with a plain-language description and the best supporting
   sentence, and the ones it never mentions. On any other page it shows the privacy links it found, so you can open the policy first.
@@ -63,11 +70,13 @@ Then open http://127.0.0.1:8765/samples/test_shop.html and click the extension i
 
 | Text on the test shop | Expected |
 | --- | --- |
-| Hurry! Winter sale ends in 09:59 minutes | flagged (urgency) |
-| Only 2 left in stock - order soon! | flagged (scarcity) |
-| 18 people are looking at this item right now | flagged (social proof) |
-| No thanks, I don't like saving money | flagged (confirmshaming) |
-| Add to cart, product details, prices | not flagged |
+| Hurry! Winter sale ends in 09:59 minutes | dark pattern, Urgency |
+| Only 2 left in stock - order soon! | dark pattern, Scarcity |
+| 18 people are looking at this item right now | dark pattern, Social proof |
+| No thanks, I don't like saving money | dark pattern, Confirmshaming |
+| Get 10% off your first order..., Yes, sign me up | needs review at most |
+| Rs 2,499, Cable length: 1.5 metres, Warranty: one year | skipped |
+| Add to cart, Buy now, product name | not flagged |
 
 On the shop page, **Audit privacy policy** offers the "Privacy Policy" link. Open it and click
 **Audit privacy policy** again: the policy has 8 segments.

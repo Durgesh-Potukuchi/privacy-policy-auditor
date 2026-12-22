@@ -42,6 +42,9 @@ with st.sidebar:
     tuned = st.checkbox("Use tuned per-category thresholds", value=False,
                         help="The paper reports the plain 0.5 cut-off. Tuned thresholds changed almost nothing.")
     dark_threshold = st.slider("Dark pattern cut-off", 0.05, 0.95, 0.5, 0.05)
+    use_rules = st.checkbox("Use cue rules for dark patterns", value=True,
+                            help="Flags a text only when the model is confident and it contains a known cue "
+                                 "(urgency, scarcity, social proof, confirmshaming). Turn off to see the plain model output.")
     st.write("Running on:", device)
     st.write("Models from:", config.model_source())
     st.write("Practice model: PrivBERT, micro F1 0.847 on OPP-115")
@@ -189,11 +192,17 @@ with tab_dark:
 
     if st.button("Check for dark patterns", type="primary", disabled=not any(s.strip() for s in strings)):
         with st.spinner("Checking..."):
-            res = check_dark_patterns(strings, dark_threshold)
-        df = pd.DataFrame(res).sort_values("probability", ascending=False)
-        flagged = int(df["flagged"].sum())
-        st.metric("Flagged as possible dark patterns", "%d of %d" % (flagged, len(df)))
-        st.dataframe(df, width="stretch", hide_index=True)
+            res = check_dark_patterns(strings, dark_threshold, use_rules)
+        df = pd.DataFrame(res)
+        order = {"dark": 0, "review": 1, "ok": 2, "skipped": 3}
+        df = df.assign(_o=df["status"].map(order)).sort_values(["_o", "probability"], ascending=[True, False]).drop(columns="_o")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Dark patterns", int((df["status"] == "dark").sum()))
+        c2.metric("Needs review", int((df["status"] == "review").sum()))
+        c3.metric("Texts checked", len(df))
+        st.caption("dark: model confident and a known cue found. review: model confident but no cue, often ordinary "
+                   "marketing text. skipped: prices, product details and single words, not sent to the model.")
+        st.dataframe(df[["text", "status", "type", "probability", "reason"]], width="stretch", hide_index=True)
         st.download_button("Download as CSV", df.to_csv(index=False), "dark_pattern_check.csv", "text/csv")
 
 with tab_about:
