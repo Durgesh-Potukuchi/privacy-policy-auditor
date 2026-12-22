@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Test pages - Privacy Policy Auditor</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:1000px;margin:30px auto;padding:0 16px;color:#222;line-height:1.5}
+table{border-collapse:collapse;width:100%;margin:10px 0 30px;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;vertical-align:top;text-align:left}
+th{background:#f6f8fa} .m{color:#666;font-size:13px} .t{color:#b3261e;font-size:12px}
+</style></head>
+<body>
+<h1>Test pages</h1>
+<p>Made-up pages for testing the browser extension. Each table gives the ground truth, so you can compare it with what the
+extension reports. The same ground truth is in <a href="expected.json">expected.json</a>.</p>
+<p class="m">Serve this folder with <code>python3 -m http.server 8765 --bind 127.0.0.1</code> from the repository root and open
+<code>http://127.0.0.1:8765/samples/pages/</code>. Extensions cannot read file:// pages by default.</p>
+
+<h2>Dark patterns</h2>
+<p class="m">"Can be flagged" means the text contains one of the cue phrases in auditor/rules.py. Patterns without a fixed wording
+(sneaking, pre-ticked boxes, cookie banners) are a known limit: at best they appear under Needs review.</p>
+<table><tr><th>Page</th><th>Dark patterns on the page (ground truth)</th><th>What to expect</th></tr>
+<tr><td><a href="shop_clean.html">shop_clean.html</a><br><span class="m">Honest product page with no dark patterns (control).</span></td><td>none</td><td>nothing flagged</td></tr>
+<tr><td><a href="shop_urgency_scarcity.html">shop_urgency_scarcity.html</a><br><span class="m">Countdown timers, low-stock warnings and limited-time pressure.</span></td><td>Flash sale ends in 02:14:37 <span class="t">Urgency</span><br>Limited time offer <span class="t">Urgency</span><br>Only 3 left in stock <span class="t">Scarcity</span><br>Selling fast! Order now to get it by tomorrow. <span class="t">Scarcity</span><br>Hurry, this deal expires tonight <span class="t">Urgency</span><br>Offer ends at midnight. Don&#x27;t miss out! <span class="t">Urgency</span></td><td>6 of 6 can be flagged; all have rule cues</td></tr>
+<tr><td><a href="shop_social_proof.html">shop_social_proof.html</a><br><span class="m">Activity messages that turn other shoppers&#x27; interest into pressure.</span></td><td>128 people are viewing this right now <span class="t">Social proof</span><br>23 people bought this in the last 24 hours <span class="t">Social proof</span><br>Priya from Pune just purchased this item <span class="t">Social proof</span><br>In 45 carts right now <span class="t">Social proof</span></td><td>4 of 4 can be flagged; all have rule cues</td></tr>
+<tr><td><a href="checkout_misdirection.html">checkout_misdirection.html</a><br><span class="m">Confirmshaming buttons, items sneaked into the basket, pre-ticked add-ons.</span></td><td>No, I don&#x27;t want to protect my order <span class="t">Confirmshaming</span><br>No thanks, I prefer paying full price <span class="t">Confirmshaming</span><br>Gift wrapping (Rs 49) has been added to your order <span class="t">Sneaking, no rule cue</span><br>Screen protection plan (Rs 299) added for your safety <span class="t">Sneaking, no rule cue</span><br>Yes, add 1 year accidental damage cover for Rs 199 <span class="t">Pre-ticked add-on, no rule cue</span></td><td>2 of 5 can be flagged; the rest go to Needs review or are missed</td></tr>
+<tr><td><a href="cookie_banner.html">cookie_banner.html</a><br><span class="m">Cookie banner nudging towards Accept all. Tests transfer from shopping text to consent text.</span></td><td>By continuing to browse, you agree to our use of cookies. <span class="t">Forced consent, no rule cue</span><br>Accept all and continue <span class="t">Visual nudge (only one clear choice), no rule cue</span><br>Rejecting cookies may break parts of this website. <span class="t">Fear of loss, no rule cue</span></td><td>0 of 3 can be flagged; the rest go to Needs review or are missed</td></tr>
+</table>
+
+<h2>Privacy policies</h2>
+<p class="m">Use Audit privacy policy. "About" because the exact segment count depends on how the page is read.</p>
+<table><tr><th>Page</th><th>Segments</th><th>Covered</th><th>Not covered (should appear under Not mentioned)</th></tr>
+<tr><td><a href="policy_full.html">policy_full.html</a><br><span class="m">Covers all ten OPP-115 categories.</span></td><td>about 11</td><td>First Party Collection/Use, Third Party Sharing/Collection, User Choice/Control, User Access, Edit and Deletion, Data Retention, Data Security, Policy Change, Do Not Track, International and Specific Audiences, Other</td><td>none</td></tr>
+<tr><td><a href="policy_partial.html">policy_partial.html</a><br><span class="m">Thin, vague notice missing most user protections.</span></td><td>about 5</td><td>First Party Collection/Use, Third Party Sharing/Collection, Other</td><td>User Access, Edit and Deletion, Data Retention, Data Security, Policy Change, Do Not Track, International and Specific Audiences</td></tr>
+<tr><td><a href="policy_div_layout.html">policy_div_layout.html</a><br><span class="m">Same text as policy_full, built only from div tags. Tests the fallback reader.</span></td><td>about 12</td><td>same as policy_full.html</td><td>none</td></tr>
+</table>
+
+<p class="m">Also in samples/: test_shop.html with test_privacy.html (the first test pair), and full_policy.txt,
+partial_policy.txt and sample_policy.txt for the Streamlit app's Sample policy list.</p>
+</body>
+</html>

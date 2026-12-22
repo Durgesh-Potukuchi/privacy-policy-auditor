@@ -68,6 +68,12 @@ Extensions cannot read `file://` pages by default, so serve them locally from th
 
 Then open http://127.0.0.1:8765/samples/test_shop.html and click the extension icon.
 
+More test pages, each with its ground truth, are listed at http://127.0.0.1:8765/samples/pages/ : an honest
+shop page (nothing should be flagged), urgency and scarcity, social proof, checkout tricks
+(confirmshaming, sneaking, pre-ticked add-ons), a cookie consent banner, and three privacy policies
+(full coverage, a thin notice, and a page built only from div tags). The ground truth is also in
+samples/pages/expected.json.
+
 | Text on the test shop | Expected |
 | --- | --- |
 | Hurry! Winter sale ends in 09:59 minutes | dark pattern, Urgency |

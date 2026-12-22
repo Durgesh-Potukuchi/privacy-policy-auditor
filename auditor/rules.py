@@ -32,7 +32,8 @@ CUES = {
 
 COMPILED = {k: [re.compile(p, re.I) for p in v] for k, v in CUES.items()}
 
-PRICE = re.compile(r"^(rs\.?|inr|usd|eur|gbp|[₹$€£])?\s*[\d.,]+\s*(rs\.?|inr|usd|eur|gbp|[₹$€£]|/-)?$", re.I)
+# one or more prices in a row, such as "Rs 2,499" or a sale price next to the old one, "Rs 2,999 Rs 5,999"
+PRICE = re.compile(r"^((rs\.?|inr|usd|eur|gbp|[₹$€£])?\s*[\d.,]+\s*(rs\.?|inr|usd|eur|gbp|[₹$€£]|/-)?\s*)+$", re.I)
 SPEC = re.compile(r"^[A-Za-z][\w ()/&-]{0,30}:\s*\S")
 
 

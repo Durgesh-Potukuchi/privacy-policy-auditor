@@ -14,6 +14,7 @@ def test_cue_types():
 def test_skip_ordinary_text():
     assert skip_reason("Rs 2,499") == "price or number"
     assert skip_reason("$19.99") == "price or number"
+    assert skip_reason("Rs 2,999 Rs 5,999") == "price or number"
     assert skip_reason("Cable length: 1.5 metres") == "product detail"
     assert skip_reason("Warranty: one year") == "product detail"
     assert skip_reason("Home") == "single word"
