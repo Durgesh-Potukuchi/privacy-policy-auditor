@@ -59,33 +59,84 @@ Firefox may ask you to allow the extension to access the page; allow it.
 After changing any extension file, click the reload button on the extension's card (Chrome) or
 **Reload** (Firefox).
 
-## Try it on the test pages
+## Verify it on the test pages
 
-The `samples` folder has a made-up shop page with known dark patterns and a matching privacy policy page.
-Extensions cannot read `file://` pages by default, so serve them locally from the repository root:
+The repository has made-up pages with known dark patterns and known policy contents, so you can check
+the extension the same way every time.
+
+**1. Start the API and serve the pages.** Two terminals, both in the repository root:
+
+    source .venv/bin/activate
+    uvicorn api.server:app --port 8000
 
     python -m http.server 8765 --bind 127.0.0.1
 
-Then open http://127.0.0.1:8765/samples/test_shop.html and click the extension icon.
+Extensions cannot read `file://` pages by default, which is why the pages are served over http.
 
-More test pages, each with its ground truth, are listed at http://127.0.0.1:8765/samples/pages/ : an honest
-shop page (nothing should be flagged), urgency and scarcity, social proof, checkout tricks
-(confirmshaming, sneaking, pre-ticked add-ons), a cookie consent banner, and three privacy policies
-(full coverage, a thin notice, and a page built only from div tags). The ground truth is also in
-samples/pages/expected.json.
+**2. Open the index.** http://127.0.0.1:8765/samples/pages/ lists every page with its ground truth.
+The same ground truth is in `samples/pages/expected.json`.
 
-| Text on the test shop | Expected |
+**3. Check each page.** Open it, click the extension icon, run the action and compare.
+
+### Dark pattern pages
+
+Use the **Dark patterns** tab and press **Scan this page**.
+
+| Page | Should be outlined in red (type) | Should not be outlined |
+| --- | --- | --- |
+| [test_shop.html](http://127.0.0.1:8765/samples/test_shop.html) | Hurry! Winter sale ends in 09:59 minutes (Urgency); Only 2 left in stock (Scarcity); 18 people are looking at this item right now (Social proof); No thanks, I don't like saving money (Confirmshaming) | Rs 2,499, Cable length, Warranty, Add to cart. "Get 10% off" and "Yes, sign me up" may appear under Needs review |
+| [shop_clean.html](http://127.0.0.1:8765/samples/pages/shop_clean.html) | nothing; the popup should say no likely dark patterns were found | everything: price, specifications, reviews, the newsletter box |
+| [shop_urgency_scarcity.html](http://127.0.0.1:8765/samples/pages/shop_urgency_scarcity.html) | Flash sale ends in 02:14:37, Limited time offer, Hurry, this deal expires tonight, Offer ends at midnight (Urgency); Only 3 left in stock, Selling fast (Scarcity) | prices, specifications, Add to cart, Buy now |
+| [shop_social_proof.html](http://127.0.0.1:8765/samples/pages/shop_social_proof.html) | 128 people are viewing this, 23 people bought this in the last 24 hours, Priya from Pune just purchased this item, In 45 carts right now (all Social proof) | price, size and fit, the review |
+| [checkout_misdirection.html](http://127.0.0.1:8765/samples/pages/checkout_misdirection.html) | No, I don't want to protect my order; No thanks, I prefer paying full price (both Confirmshaming) | prices and the total |
+| [cookie_banner.html](http://127.0.0.1:8765/samples/pages/cookie_banner.html) | nothing is expected to be outlined | the news headlines |
+
+Two pages show the current limits on purpose:
+
+- **checkout_misdirection.html** also has two items sneaked into the basket ("Gift wrapping (Rs 49) has
+  been added to your order", "Screen protection plan (Rs 299) added for your safety") and a pre-ticked
+  add-on. They have no fixed wording, so they are not outlined; at best they appear under Needs review.
+- **cookie_banner.html** has three consent tricks ("By continuing to browse, you agree...", a single
+  "Accept all and continue" button, "Rejecting cookies may break parts of this website"). The model was
+  trained on shopping text, so they are expected to be missed or to appear under Needs review.
+
+For each item in the list, click it and check that the page scrolls to the right text. Then press
+**Clear highlights** and check that all outlines disappear.
+
+### Privacy policy pages
+
+Use the **Privacy policy** tab and press **Audit privacy policy**.
+
+| Page | Expected |
 | --- | --- |
-| Hurry! Winter sale ends in 09:59 minutes | dark pattern, Urgency |
-| Only 2 left in stock - order soon! | dark pattern, Scarcity |
-| 18 people are looking at this item right now | dark pattern, Social proof |
-| No thanks, I don't like saving money | dark pattern, Confirmshaming |
-| Get 10% off your first order..., Yes, sign me up | needs review at most |
-| Rs 2,499, Cable length: 1.5 metres, Warranty: one year | skipped |
-| Add to cart, Buy now, product name | not flagged |
+| [test_privacy.html](http://127.0.0.1:8765/samples/test_privacy.html) | about 8 sections; most topics covered; Do Not Track not mentioned |
+| [policy_full.html](http://127.0.0.1:8765/samples/pages/policy_full.html) | about 11 sections; all or nearly all ten topics covered, including Do Not Track |
+| [policy_partial.html](http://127.0.0.1:8765/samples/pages/policy_partial.html) | about 5 sections; User Access, Edit and Deletion, Data Retention, Data Security, Policy Change, Do Not Track and International and Specific Audiences under Not mentioned |
+| [policy_div_layout.html](http://127.0.0.1:8765/samples/pages/policy_div_layout.html) | the same topics as policy_full.html (about 12 sections); checks the reader for pages without paragraph tags |
 
-On the shop page, **Audit privacy policy** offers the "Privacy Policy" link. Open it and click
-**Audit privacy policy** again: the policy has 8 segments.
+Also check:
+
+- On any shop page, **Audit privacy policy** should say the page does not look like a privacy policy
+  and offer its Privacy Policy link. Clicking the link opens the policy; click the icon and Audit again.
+- Click a covered topic to see its supporting sentence. The sentence should be one that really appears
+  in the policy.
+
+### Other checks
+
+| Check | How | Expected |
+| --- | --- | --- |
+| Offline message | Stop the API with Control + C and click the icon | Red **Offline** badge, the start command with a Copy button and a Retry button |
+| Recovery | Start the API again and press Retry | Badge turns green, buttons work again |
+| Saved results | Scan a page, close the popup by clicking the page, open it again | The same results are still shown |
+| Protected pages | Open `chrome://extensions` or `about:addons` and scan | A message that the page cannot be read |
+| Dark mode | Switch the system to dark mode and open the popup | The popup uses dark colours |
+
+### Recording results
+
+The model may not match the ground truth exactly; that is what the test pages are for. To keep track,
+note for each page: the items outlined, the items under Needs review, and which ground-truth items were
+missed. Comparing these notes before and after a change to the rules or the model shows whether the
+change helped.
 
 ## Files
 
