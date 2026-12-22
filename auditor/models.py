@@ -66,7 +66,7 @@ def run_transformer(m, texts, multi_label):
     return out
 
 
-def practice_probs(texts, model_name="privbert"):
+def practice_probs(texts, model_name="transformer"):
     if not texts:
         return []
     if model_name == "baseline":
@@ -82,13 +82,19 @@ def dark_probs(texts):
     return [p[dark_col] for p in run_transformer(m, texts, False)]
 
 
-def get_categories(model_name="privbert"):
+def get_categories(model_name="transformer"):
     if model_name == "baseline":
         return load_baseline()["categories"]
     return load_practice_model()["settings"]["categories"]
 
 
-def get_thresholds(model_name="privbert", tuned=False):
-    if model_name == "privbert" and tuned:
+def get_label(model_name="transformer"):
+    if model_name == "baseline":
+        return load_baseline().get("name", config.BASELINE_LABEL)
+    return load_practice_model()["settings"].get("name", config.TRANSFORMER_LABEL)
+
+
+def get_thresholds(model_name="transformer", tuned=False):
+    if model_name == "transformer" and tuned:
         return load_practice_model()["settings"]["thresholds"]
     return [config.PRACTICE_THRESHOLD] * len(get_categories(model_name))

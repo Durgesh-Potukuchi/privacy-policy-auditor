@@ -143,14 +143,14 @@ device they run on.
 | Tab | What it does |
 | --- | --- |
 | Policy audit | Analyses a policy from pasted text, a .txt file, a web address or the sample list. Shows counts per category, the categories not found, each section with its labels and evidence sentence, and CSV and JSON downloads |
-| Compare models | Runs the TF-IDF baseline and PrivBERT on the same policy and puts the counts side by side |
+| Compare models | Runs the baseline and the transformer model on the same policy and puts the counts side by side. Their names come from the model files (see Using your own models) |
 | Dark pattern check | Checks strings you type (one per line) or the texts of a web page (read the same way as the extension does), with a status, type, probability and reason for each |
 | About | The evaluation results |
 
 The sidebar has three controls:
 
-- Use tuned per-category thresholds: off uses one cut-off for every category, on uses the cut-offs
-  stored with the model.
+- Use tuned per-category thresholds: off uses one cut-off for every category (AUDITOR_PRACTICE_THRESHOLD),
+  on uses the cut-offs stored with the model.
 - Dark pattern cut-off: how confident the model must be before a text counts.
 - Use cue rules for dark patterns: off shows the plain model output, which is useful for seeing why the
   rules are there.
@@ -352,6 +352,8 @@ environment variable.
 | AUDITOR_PRACTICE_REPO | potukuchidurgesh/privacy-policy-auditor-practice | Other Hugging Face repository for the practice model |
 | AUDITOR_DARK_REPO | potukuchidurgesh/privacy-policy-auditor-dark-patterns | Other Hugging Face repository for the dark pattern model |
 | AUDITOR_BASELINE_FILE | baseline_opp115.joblib | File name of the TF-IDF baseline |
+| AUDITOR_TRANSFORMER_LABEL | Transformer model | Name shown for the practice model when its settings.json has no "name" |
+| AUDITOR_BASELINE_LABEL | Baseline model | Name shown for the baseline when the baseline file has no "name" |
 | AUDITOR_HOST | 127.0.0.1 | Address the API listens on. Keep 127.0.0.1 so only your machine can reach it |
 | AUDITOR_PORT | 8000 | Port of the API. Set the same address in the extension's Settings |
 | AUDITOR_PRACTICE_THRESHOLD | 0.5 | Cut-off for the policy categories when tuned thresholds are off |
@@ -416,13 +418,14 @@ What each model has to provide:
 
 | Model | Format | settings.json |
 | --- | --- | --- |
-| Practice model | Hugging Face text-classification model with one output per category, read with a sigmoid (multi-label). Any number of categories works | `categories`: category names in output order. `max_len`: maximum tokens. `thresholds` (optional): one cut-off per category, used by the tuned-threshold option |
+| Practice model | Hugging Face text-classification model with one output per category, read with a sigmoid (multi-label). Any number of categories works | `categories`: category names in output order. `max_len`: maximum tokens. `thresholds` (optional): one cut-off per category, used by the tuned-threshold option. `name` (optional): the name shown in the app |
 | Dark pattern model | Hugging Face text-classification model with two outputs, read with a softmax | `classes`: class names in output order, where `"1"` means dark pattern. `max_len`: maximum tokens |
-| Baseline | `baseline_opp115.joblib`: a dictionary with `model` (a scikit-learn model with `predict_proba`) and `categories` | none |
+| Baseline | `baseline_opp115.joblib`: a dictionary with `model` (a scikit-learn model with `predict_proba`), `categories` and optionally `name` | none |
 
 Example settings.json for a practice model:
 
     {
+      "name": "PrivBERT",
       "categories": ["First Party Collection/Use", "Third Party Sharing/Collection", "Data Retention"],
       "max_len": 512,
       "thresholds": [0.5, 0.5, 0.5]

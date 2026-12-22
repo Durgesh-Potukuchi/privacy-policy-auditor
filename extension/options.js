@@ -29,6 +29,7 @@ function fill(s) {
   urlInput.value = s.apiUrl;
   thresholdInput.value = s.threshold === null ? "" : s.threshold;
   urlInput.placeholder = DEFAULT_SETTINGS.apiUrl;
+  thresholdInput.placeholder = "Default";
 }
 
 async function testConnection() {
@@ -40,7 +41,6 @@ async function testConnection() {
     if (!r.ok) throw new Error("status " + r.status);
     const d = await r.json();
     show("good", "Connected.");
-    thresholdInput.placeholder = String(d.settings.dark_threshold);
   } catch (e) {
     show("error", "API unreachable.");
   }

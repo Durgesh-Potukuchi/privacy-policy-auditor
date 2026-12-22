@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Privacy Policy Auditor",
   "version": "0.3.0",
-  "description": "Checks pages for dark patterns and audits privacy policies with PrivBERT models running on your own machine.",
+  "description": "Detects dark patterns on web pages and audits privacy policies.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

@@ -48,7 +48,7 @@ def analyse(req: PolicyRequest):
         raise HTTPException(400, "Text is empty.")
     if len(req.text) > config.MAX_CHARS:
         raise HTTPException(413, "Text is too long.")
-    return analyse_policy(req.text, "privbert", req.tuned)
+    return analyse_policy(req.text, "transformer", req.tuned)
 
 
 @app.post("/dark-patterns")

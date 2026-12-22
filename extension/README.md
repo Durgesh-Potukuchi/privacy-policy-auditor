@@ -25,8 +25,8 @@ Dark patterns tab:
 Privacy policy tab:
 
 - On a privacy policy page, Audit privacy policy sends the policy text to the API. The popup shows how
-  many sections were read, the topics covered (click one to see its best supporting sentence, with a
-  short description of the topic) and the topics not mentioned.
+  many sections were read, the topics covered (click one to see its evidence sentence; each topic
+  has a short description) and the topics not mentioned.
 - On any other page it says the page does not look like a privacy policy and lists the privacy links it
   found. Clicking a link opens it in the same tab. "Audit this page anyway" skips the check.
 

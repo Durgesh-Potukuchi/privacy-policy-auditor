@@ -176,7 +176,7 @@ async function scanPage() {
   try {
     const strings = await runInPage(function (limit) { return window.__ppa.collectStrings(limit); }, [server.max_page_strings]);
     if (!strings || !strings.length) {
-      darkOut.replaceChildren(message("", "No short texts were found on this page."));
+      darkOut.replaceChildren(message("", "No text found on this page."));
       return;
     }
     darkOut.replaceChildren(loading("Checking " + strings.length + " texts..."));
@@ -224,27 +224,23 @@ function renderDark(result) {
 
   const parts = [stats];
   if (!result.flagged.length) {
-    parts.push(message("good", "No likely dark patterns found on this page."));
+    parts.push(message("good", "No dark patterns found."));
   } else {
     parts.push(sectionTitle("Dark patterns found", "confidence"));
     const list = el("div", "list");
     for (const f of result.flagged) list.append(patternRow(f, false));
     parts.push(list);
-    parts.push(el("p", "note", "Outlined in red on the page. Click an item to jump to it."));
   }
 
   if (review.length) {
     const box = el("details", "review-box");
     box.append(el("summary", "", "Needs review (" + review.length + ")"));
-    box.append(el("p", "note", "The model scored these high, but they have none of the usual signs of a dark pattern. Usually ordinary marketing text."));
     const list = el("div", "list");
     for (const f of review) list.append(patternRow(f, true));
     box.append(list);
     parts.push(box);
   }
 
-  parts.push(el("p", "note", (result.skipped ? result.skipped + " prices, product details and single words were skipped. " : "") +
-    "These are model predictions for a person to review."));
   darkOut.replaceChildren.apply(darkOut, parts);
 }
 
@@ -271,10 +267,10 @@ async function auditPolicy(force) {
       return;
     }
     if (info.text.length < server.min_policy_chars) {
-      policyOut.replaceChildren(message("error", "There is too little text on this page to audit."));
+      policyOut.replaceChildren(message("error", "Not enough text to audit."));
       return;
     }
-    policyOut.replaceChildren(loading("Analysing the policy. Long policies can take a few seconds..."));
+    policyOut.replaceChildren(loading("Analysing..."));
     const r = await postJson("/analyse", { text: info.text });
     const result = summarise(info, r);
     renderPolicy(result);
@@ -289,7 +285,7 @@ async function auditPolicy(force) {
 function renderLinks(info) {
   const parts = [message("", "This page does not look like a privacy policy.")];
   if (info.links.length) {
-    parts.push(el("p", "note", "Privacy links on this page. Open one, then click Audit privacy policy again."));
+    parts.push(sectionTitle("Privacy links on this page"));
     for (const l of info.links) {
       const b = el("button", "link");
       b.append(el("span", "", l.label), el("small", "", l.url));
@@ -300,7 +296,7 @@ function renderLinks(info) {
       parts.push(b);
     }
   } else {
-    parts.push(el("p", "note", "No privacy link was found. Open the site's privacy policy and try again."));
+    parts.push(el("p", "note", "No privacy links found."));
   }
   const anyway = el("button", "ghost", "Audit this page anyway");
   anyway.style.marginTop = "10px";
@@ -358,7 +354,7 @@ function renderPolicy(p) {
       d.append(s);
       if (c.evidence) {
         const q = el("div", "quote");
-        q.append(el("span", "quote-label", "Best supporting sentence"), el("span", "", c.evidence));
+        q.append(el("span", "quote-label", "Evidence"), el("span", "", c.evidence));
         d.append(q);
       }
       list.append(d);
@@ -379,7 +375,6 @@ function renderPolicy(p) {
     parts.push(chips);
   }
 
-  parts.push(el("p", "note", "Click a topic to see the sentence behind it. A topic that is not found may still be present. Model predictions, not legal advice. Took " + p.seconds + " s."));
   policyOut.replaceChildren.apply(policyOut, parts);
 }
 

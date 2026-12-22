@@ -11,7 +11,7 @@ from auditor.analysis import analyse_policy, check_dark_patterns
 st.set_page_config(page_title="Privacy Policy Auditor", layout="wide")
 
 
-@st.cache_resource(show_spinner="Loading the PrivBERT models...")
+@st.cache_resource(show_spinner="Loading models...")
 def load_models():
     models.load_all()
     return config.pick_device()
@@ -35,20 +35,14 @@ except Exception as e:
     st.stop()
 
 st.title("Privacy Policy Auditor")
-st.caption("Privacy policy audit and dark pattern detection with fine-tuned PrivBERT models.")
 
 with st.sidebar:
     st.header("Settings")
-    tuned = st.checkbox("Use tuned per-category thresholds", value=False,
-                        help="Off uses the same cut-off (%.2f) for every category. Tuned thresholds changed almost nothing."
-                        % config.PRACTICE_THRESHOLD)
+    tuned = st.checkbox("Use tuned per-category thresholds", value=False)
     dark_threshold = st.slider("Dark pattern cut-off", 0.05, 0.95, config.DARK_THRESHOLD, 0.05)
-    use_rules = st.checkbox("Use cue rules for dark patterns", value=True,
-                            help="Flags a text only when the model is confident and it contains a known cue "
-                                 "(urgency, scarcity, social proof, confirmshaming). Turn off to see the plain model output.")
-    st.write("Running on:", device)
-    st.write("Models from:", config.model_source())
-    st.caption("Model results are in the About tab.")
+    use_rules = st.checkbox("Use cue rules for dark patterns", value=True)
+    st.write("Device:", device)
+    st.write("Model source:", config.model_source())
 
 
 def get_policy_text(key):
@@ -73,7 +67,7 @@ def get_policy_text(key):
                 name = title or final_url
                 links = web.find_privacy_links(html, final_url)
                 if links and not web.looks_like_policy(final_url):
-                    st.info("This page links to a privacy policy. You may want to open one of these instead:")
+                    st.info("Privacy policy links on this page:")
                     for l in links:
                         st.code(l)
                 with st.expander("Text read from the page (%d characters)" % len(text)):
@@ -84,7 +78,7 @@ def get_policy_text(key):
     else:
         samples = config.list_samples()
         if not samples:
-            st.warning("No sample policies found in the samples folder.")
+            st.warning("No sample policies found.")
         else:
             name = st.selectbox("Sample policy", list(samples.keys()), key=key + "_demo")
             text = samples[name].read_text(encoding="utf-8")
@@ -109,8 +103,8 @@ tab_audit, tab_compare, tab_dark, tab_about = st.tabs(["Policy audit", "Compare 
 with tab_audit:
     name, text = get_policy_text("audit")
     if st.button("Analyse policy", type="primary", disabled=not text.strip()):
-        with st.spinner("Splitting and labelling the policy..."):
-            st.session_state["audit"] = (name, cached_analysis(text, "privbert", tuned))
+        with st.spinner("Analysing..."):
+            st.session_state["audit"] = (name, cached_analysis(text, "transformer", tuned))
 
     if "audit" in st.session_state:
         name, r = st.session_state["audit"]
@@ -126,7 +120,6 @@ with tab_audit:
 
         if r["categories_missing"]:
             st.warning("Not found in this policy: " + ", ".join(r["categories_missing"]))
-            st.caption("These are model predictions. A category that is not found may still be present.")
 
         cat_filter = st.multiselect("Show only these categories", list(r["category_counts"].keys()))
         for s in r["segments"]:
@@ -138,7 +131,7 @@ with tab_audit:
                 st.write(s["text"])
                 for l in s["labels"]:
                     st.markdown("**%s** (%.2f)" % (l["category"], l["probability"]))
-                    st.caption("Most likely sentence (%s): %s" % (l["evidence_check"], l["evidence"]))
+                    st.caption("Evidence: " + l["evidence"])
                 if not cats:
                     st.caption("Closest category: %s (%.2f)" % (s["closest"], s["closest_probability"]))
 
@@ -149,29 +142,26 @@ with tab_audit:
                            "application/json")
 
 with tab_compare:
-    st.write("Runs the TF-IDF baseline and PrivBERT on the same policy and puts the counts side by side.")
     name, text = get_policy_text("compare")
     if st.button("Compare", type="primary", disabled=not text.strip()):
-        with st.spinner("Running both models..."):
+        with st.spinner("Analysing..."):
             base = cached_analysis(text, "baseline", False)
-            priv = cached_analysis(text, "privbert", tuned)
+            priv = cached_analysis(text, "transformer", tuned)
         st.session_state["compare"] = (name, base, priv)
 
     if "compare" in st.session_state:
         name, base, priv = st.session_state["compare"]
         st.subheader("Comparison for " + name)
-        table = pd.DataFrame({"TF-IDF + LogReg": base["category_counts"], "PrivBERT": priv["category_counts"]})
+        table = pd.DataFrame({base["model"]: base["category_counts"], priv["model"]: priv["category_counts"]})
         st.dataframe(table, width="stretch")
         st.bar_chart(table, horizontal=True, stack=False)
         summary = pd.DataFrame({
-            "TF-IDF + LogReg": [str(base["n_segments"]), "%.1f%%" % (100 * base["no_category_share"]), str(base["seconds"])],
-            "PrivBERT": [str(priv["n_segments"]), "%.1f%%" % (100 * priv["no_category_share"]), str(priv["seconds"])],
+            base["model"]: [str(base["n_segments"]), "%.1f%%" % (100 * base["no_category_share"]), str(base["seconds"])],
+            priv["model"]: [str(priv["n_segments"]), "%.1f%%" % (100 * priv["no_category_share"]), str(priv["seconds"])],
         }, index=["segments", "no category", "seconds"])
         st.dataframe(summary, width="stretch")
 
 with tab_dark:
-    st.write("Checks short interface text such as buttons, banners and timers. "
-             "The model was trained on shopping-site strings, so it is meant for page copy, not policy paragraphs.")
     mode = st.radio("Input", ["Type strings, one per line", "Web address"], horizontal=True)
     strings = []
     if mode == "Type strings, one per line":
@@ -186,7 +176,7 @@ with tab_dark:
             try:
                 final_url, html = cached_fetch(url)
                 strings = web.html_to_interface_strings(html)
-                st.caption("%d short strings read from the page" % len(strings))
+                st.caption("%d texts read" % len(strings))
             except Exception as e:
                 print("Page reading failed:", e)
                 st.error("Could not read that page.")
@@ -201,8 +191,6 @@ with tab_dark:
         c1.metric("Dark patterns", int((df["status"] == "dark").sum()))
         c2.metric("Needs review", int((df["status"] == "review").sum()))
         c3.metric("Texts checked", len(df))
-        st.caption("dark: model confident and a known cue found. review: model confident but no cue, often ordinary "
-                   "marketing text. skipped: prices, product details and single words, not sent to the model.")
         st.dataframe(df[["text", "status", "type", "probability", "reason"]], width="stretch", hide_index=True)
         st.download_button("Download as CSV", df.to_csv(index=False), "dark_pattern_check.csv", "text/csv")
 

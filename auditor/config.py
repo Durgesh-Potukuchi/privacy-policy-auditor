@@ -36,6 +36,10 @@ ABOUT_PATH = ROOT / "app" / "about.md"
 PRACTICE_REPO = setting("PRACTICE_REPO", "potukuchidurgesh/privacy-policy-auditor-practice")
 DARK_REPO = setting("DARK_REPO", "potukuchidurgesh/privacy-policy-auditor-dark-patterns")
 
+# names shown in the app; a "name" key in a model's settings.json (or in the baseline file) wins
+TRANSFORMER_LABEL = setting("TRANSFORMER_LABEL", "Transformer model")
+BASELINE_LABEL = setting("BASELINE_LABEL", "Baseline model")
+
 # local API
 API_HOST = setting("HOST", "127.0.0.1")
 API_PORT = setting("PORT", 8000, int)

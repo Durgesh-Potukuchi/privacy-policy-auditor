@@ -61,7 +61,6 @@ p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand img { flex: none; border-radius: 6px; }
 h1 { font-size: 15px; margin: 0; line-height: 1.2; }
-.sub { font-size: 11px; color: var(--muted); }
 
 .pill {
   flex: none;
@@ -116,7 +115,6 @@ h1 { font-size: 15px; margin: 0; line-height: 1.2; }
 
 .tab.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 
-.hint { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
 
 /* buttons */
 .actions { display: flex; gap: 8px; }

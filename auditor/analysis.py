@@ -4,16 +4,15 @@ from auditor import config
 from auditor.splitter import split_policy, clean_page_text
 from auditor.evidence import check_quote
 from auditor.rules import cue_type, skip_reason
-from auditor.models import practice_probs, dark_probs, get_categories, get_thresholds
+from auditor.models import practice_probs, dark_probs, get_categories, get_thresholds, get_label
 
-MODEL_NAMES = {"privbert": "PrivBERT", "baseline": "TF-IDF + Logistic Regression"}
 
 
 def split_sentences(segment):
     return [s for s in re.split(r"(?<=[.!?])\s+", segment) if s.strip()]
 
 
-def analyse_policy(text, model_name="privbert", tuned=False):
+def analyse_policy(text, model_name="transformer", tuned=False):
     start = time.time()
     categories = get_categories(model_name)
     thresholds = get_thresholds(model_name, tuned)
@@ -62,8 +61,8 @@ def analyse_policy(text, model_name="privbert", tuned=False):
 
     no_category = sum(1 for r in results if not r["labels"])
     return {
-        "model": MODEL_NAMES[model_name],
-        "thresholds": "tuned per category" if (tuned and model_name == "privbert") else str(config.PRACTICE_THRESHOLD),
+        "model": get_label(model_name),
+        "thresholds": "tuned per category" if (tuned and model_name == "transformer") else str(config.PRACTICE_THRESHOLD),
         "n_segments": len(results),
         "no_category": no_category,
         "no_category_share": round(no_category / len(results), 4) if results else 0.0,
