@@ -11,7 +11,7 @@ function show(cls, text) {
 function readForm() {
   const apiUrl = cleanUrl(urlInput.value);
   if (!isLocalUrl(apiUrl)) {
-    show("error", "Use an http address on this computer, such as " + DEFAULT_SETTINGS.apiUrl + ".");
+    show("error", "Enter a valid address on this computer.");
     return null;
   }
   let threshold = null;
@@ -39,10 +39,10 @@ async function testConnection() {
     const r = await fetch(s.apiUrl + "/health");
     if (!r.ok) throw new Error("status " + r.status);
     const d = await r.json();
-    show("good", "Connected. The API runs on " + d.device + " and its cut-off is " + d.settings.dark_threshold + ".");
+    show("good", "Connected.");
     thresholdInput.placeholder = String(d.settings.dark_threshold);
   } catch (e) {
-    show("error", "API unreachable at " + s.apiUrl + ".");
+    show("error", "API unreachable.");
   }
 }
 
@@ -60,7 +60,7 @@ document.getElementById("test").addEventListener("click", testConnection);
 document.getElementById("reset").addEventListener("click", async function () {
   await saveSettings(Object.assign({}, DEFAULT_SETTINGS));
   fill(DEFAULT_SETTINGS);
-  show("good", "Back to the default settings.");
+  show("good", "Settings reset.");
 });
 
 loadSettings().then(fill);

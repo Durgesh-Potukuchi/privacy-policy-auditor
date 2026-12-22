@@ -9,7 +9,7 @@ machine. Setting up the project itself is described in the [main README](../READ
 The popup has a status badge, a Settings button and two tabs.
 
 The badge says Connected when the local API answers. When it does not, the popup shows "API
-unreachable" with the address it tried and a Retry button, and the action buttons stay disabled.
+unreachable" with a Retry button, and the action buttons stay disabled.
 
 Dark patterns tab:
 
@@ -42,7 +42,7 @@ extensions page.
 | API address | http://127.0.0.1:8000 | Where the local API runs. Only 127.0.0.1 or localhost addresses are accepted |
 | Dark pattern cut-off | empty | Empty uses the API's own cut-off. A number between 0 and 1 overrides it |
 
-Test connection checks the address and shows the API's cut-off. Reset goes back to the defaults.
+Test connection checks that the API answers at that address. Reset goes back to the defaults.
 
 Everything else the popup needs comes from the API's /health answer: the cut-off, how many texts to read
 from a page, the shortest text worth auditing, the words that mark a privacy page, how many links to
@@ -107,6 +107,10 @@ The test pages, what each one tests and the expected result for each are listed 
 
 Then the extension checks: Not a policy page, Offline and Retry, Saved results, Jump to item, Clear
 highlights, Protected page, Settings and Dark mode, also described in the main README.
+
+The dark pattern and policy results can also be scored without the browser with
+`python -m auditor.evaluate` (see Automatic evaluation in the main README). The extension checks still
+need a person.
 
 The model will not always match the ground truth, which is what the pages are for. For each page, note
 the items outlined, the items under Needs review and the ground-truth items missed. Comparing these notes

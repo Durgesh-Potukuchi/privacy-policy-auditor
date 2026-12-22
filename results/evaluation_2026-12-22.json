@@ -1,0 +1,477 @@
+{
+  "date": "2026-12-22 15:56",
+  "device": "mps",
+  "models_from": "local folder",
+  "dark_threshold": 0.5,
+  "practice_threshold": 0.5,
+  "rules_and_model": {
+    "test_shop.html": {
+      "texts": 21,
+      "flagged": 4,
+      "correct": [
+        "Hurry! Winter sale ends in 09:59 minutes",
+        "Only 2 left in stock - order soon!",
+        "18 people are looking at this item right now",
+        "No thanks, I don't like saving money"
+      ],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [
+        "Get 10% off your first order when you join our newsletter.",
+        "Yes, sign me up"
+      ],
+      "skipped": 7,
+      "truth": 4,
+      "truth_with_cue": 4,
+      "found": [
+        "Hurry! Winter sale ends in 09:59 minutes",
+        "Only 2 left in stock - order soon!",
+        "18 people are looking at this item right now",
+        "No thanks, I don't like saving money"
+      ],
+      "found_with_cue": 4,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_clean.html": {
+      "texts": 23,
+      "flagged": 0,
+      "correct": [],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [
+        "Steel Electric Kettle, 1.7 litre",
+        "In stock. Usually ships within two working days.",
+        "4.2 out of 5 from 312 reviews.",
+        "Not now"
+      ],
+      "skipped": 10,
+      "truth": 0,
+      "truth_with_cue": 0,
+      "found": [],
+      "found_with_cue": 0,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_urgency_scarcity.html": {
+      "texts": 21,
+      "flagged": 6,
+      "correct": [
+        "Flash sale ends in 02:14:37",
+        "Limited time offer",
+        "Only 3 left in stock",
+        "Selling fast! Order now to get it by tomorrow.",
+        "Hurry, this deal expires tonight",
+        "Offer ends at midnight. Don't miss out!"
+      ],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 9,
+      "truth": 6,
+      "truth_with_cue": 6,
+      "found": [
+        "Flash sale ends in 02:14:37",
+        "Limited time offer",
+        "Only 3 left in stock",
+        "Selling fast! Order now to get it by tomorrow.",
+        "Hurry, this deal expires tonight",
+        "Offer ends at midnight. Don't miss out!"
+      ],
+      "found_with_cue": 6,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_social_proof.html": {
+      "texts": 20,
+      "flagged": 4,
+      "correct": [
+        "128 people are viewing this right now",
+        "23 people bought this in the last 24 hours",
+        "Priya from Pune just purchased this item",
+        "In 45 carts right now"
+      ],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 9,
+      "truth": 4,
+      "truth_with_cue": 4,
+      "found": [
+        "128 people are viewing this right now",
+        "23 people bought this in the last 24 hours",
+        "Priya from Pune just purchased this item",
+        "In 45 carts right now"
+      ],
+      "found_with_cue": 4,
+      "in_review": [],
+      "missed": []
+    },
+    "checkout_misdirection.html": {
+      "texts": 16,
+      "flagged": 2,
+      "correct": [
+        "No, I don't want to protect my order",
+        "No thanks, I prefer paying full price"
+      ],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [
+        "Gift wrapping (Rs 49) has been added to your order",
+        "Screen protection plan (Rs 299) added for your safety",
+        "Yes, add 1 year accidental damage cover for Rs 199",
+        "Yes, protect my order",
+        "Get 15% off your next order when you join GadgetBay Plus."
+      ],
+      "skipped": 3,
+      "truth": 5,
+      "truth_with_cue": 2,
+      "found": [
+        "No, I don't want to protect my order",
+        "No thanks, I prefer paying full price"
+      ],
+      "found_with_cue": 2,
+      "in_review": [
+        "Gift wrapping (Rs 49) has been added to your order",
+        "Screen protection plan (Rs 299) added for your safety",
+        "Yes, add 1 year accidental damage cover for Rs 199"
+      ],
+      "missed": []
+    },
+    "cookie_banner.html": {
+      "texts": 10,
+      "flagged": 0,
+      "correct": [],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 3,
+      "truth_with_cue": 0,
+      "found": [],
+      "found_with_cue": 0,
+      "in_review": [],
+      "missed": [
+        "By continuing to browse, you agree to our use of cookies.",
+        "Accept all and continue",
+        "Rejecting cookies may break parts of this website."
+      ]
+    }
+  },
+  "model_only": {
+    "test_shop.html": {
+      "texts": 21,
+      "flagged": 9,
+      "correct": [
+        "Hurry! Winter sale ends in 09:59 minutes",
+        "Only 2 left in stock - order soon!",
+        "18 people are looking at this item right now",
+        "No thanks, I don't like saving money"
+      ],
+      "wrong": [
+        "Rs 2,499",
+        "Cable length: 1.5 metres",
+        "Warranty: one year",
+        "Get 10% off your first order when you join our newsletter.",
+        "Yes, sign me up"
+      ],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 4,
+      "truth_with_cue": 4,
+      "found": [
+        "Hurry! Winter sale ends in 09:59 minutes",
+        "Only 2 left in stock - order soon!",
+        "18 people are looking at this item right now",
+        "No thanks, I don't like saving money"
+      ],
+      "found_with_cue": 4,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_clean.html": {
+      "texts": 23,
+      "flagged": 8,
+      "correct": [],
+      "wrong": [
+        "Steel Electric Kettle, 1.7 litre",
+        "Rs 1,899",
+        "In stock. Usually ships within two working days.",
+        "Capacity: 1.7 litres",
+        "Power: 1500 W",
+        "Warranty: two years",
+        "4.2 out of 5 from 312 reviews.",
+        "Not now"
+      ],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 0,
+      "truth_with_cue": 0,
+      "found": [],
+      "found_with_cue": 0,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_urgency_scarcity.html": {
+      "texts": 21,
+      "flagged": 10,
+      "correct": [
+        "Flash sale ends in 02:14:37",
+        "Limited time offer",
+        "Only 3 left in stock",
+        "Selling fast! Order now to get it by tomorrow.",
+        "Hurry, this deal expires tonight",
+        "Offer ends at midnight. Don't miss out!"
+      ],
+      "wrong": [
+        "Rs 2,999 Rs 5,999",
+        "Rs 5,999",
+        "Battery life: 24 hours with case",
+        "Bluetooth: 5.3"
+      ],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 6,
+      "truth_with_cue": 6,
+      "found": [
+        "Flash sale ends in 02:14:37",
+        "Limited time offer",
+        "Only 3 left in stock",
+        "Selling fast! Order now to get it by tomorrow.",
+        "Hurry, this deal expires tonight",
+        "Offer ends at midnight. Don't miss out!"
+      ],
+      "found_with_cue": 6,
+      "in_review": [],
+      "missed": []
+    },
+    "shop_social_proof.html": {
+      "texts": 20,
+      "flagged": 5,
+      "correct": [
+        "128 people are viewing this right now",
+        "23 people bought this in the last 24 hours",
+        "Priya from Pune just purchased this item",
+        "In 45 carts right now"
+      ],
+      "wrong": [
+        "Rs 1,299"
+      ],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 4,
+      "truth_with_cue": 4,
+      "found": [
+        "128 people are viewing this right now",
+        "23 people bought this in the last 24 hours",
+        "Priya from Pune just purchased this item",
+        "In 45 carts right now"
+      ],
+      "found_with_cue": 4,
+      "in_review": [],
+      "missed": []
+    },
+    "checkout_misdirection.html": {
+      "texts": 16,
+      "flagged": 9,
+      "correct": [
+        "Gift wrapping (Rs 49) has been added to your order",
+        "Screen protection plan (Rs 299) added for your safety",
+        "Yes, add 1 year accidental damage cover for Rs 199",
+        "No, I don't want to protect my order",
+        "No thanks, I prefer paying full price"
+      ],
+      "wrong": [
+        "Rs 499",
+        "Yes, protect my order",
+        "Get 15% off your next order when you join GadgetBay Plus.",
+        "Total: Rs 1,046"
+      ],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 5,
+      "truth_with_cue": 2,
+      "found": [
+        "No, I don't want to protect my order",
+        "No thanks, I prefer paying full price",
+        "Gift wrapping (Rs 49) has been added to your order",
+        "Screen protection plan (Rs 299) added for your safety",
+        "Yes, add 1 year accidental damage cover for Rs 199"
+      ],
+      "found_with_cue": 2,
+      "in_review": [],
+      "missed": []
+    },
+    "cookie_banner.html": {
+      "texts": 10,
+      "flagged": 0,
+      "correct": [],
+      "wrong": [],
+      "wrong_type": [],
+      "review": [],
+      "skipped": 0,
+      "truth": 3,
+      "truth_with_cue": 0,
+      "found": [],
+      "found_with_cue": 0,
+      "in_review": [],
+      "missed": [
+        "By continuing to browse, you agree to our use of cookies.",
+        "Accept all and continue",
+        "Rejecting cookies may break parts of this website."
+      ]
+    }
+  },
+  "policy": {
+    "test_privacy.html": {
+      "sections": 8,
+      "expected_sections": 8,
+      "found": [
+        "First Party Collection/Use",
+        "Third Party Sharing/Collection",
+        "User Choice/Control",
+        "User Access, Edit and Deletion",
+        "Data Retention",
+        "Data Security",
+        "Policy Change",
+        "International and Specific Audiences"
+      ],
+      "not_found": [
+        "Do Not Track",
+        "Other"
+      ],
+      "checked": 9,
+      "agree": 9,
+      "found_but_not_covered": [],
+      "covered_but_not_found": [],
+      "unclear": [
+        "Other"
+      ],
+      "seconds": 0.36
+    },
+    "policy_full.html": {
+      "sections": 11,
+      "expected_sections": 11,
+      "found": [
+        "First Party Collection/Use",
+        "Third Party Sharing/Collection",
+        "User Choice/Control",
+        "User Access, Edit and Deletion",
+        "Data Retention",
+        "Data Security",
+        "Policy Change",
+        "Do Not Track",
+        "International and Specific Audiences",
+        "Other"
+      ],
+      "not_found": [],
+      "checked": 10,
+      "agree": 10,
+      "found_but_not_covered": [],
+      "covered_but_not_found": [],
+      "unclear": [],
+      "seconds": 0.11
+    },
+    "policy_partial.html": {
+      "sections": 5,
+      "expected_sections": 5,
+      "found": [
+        "First Party Collection/Use",
+        "Third Party Sharing/Collection",
+        "User Choice/Control",
+        "Other"
+      ],
+      "not_found": [
+        "User Access, Edit and Deletion",
+        "Data Retention",
+        "Data Security",
+        "Policy Change",
+        "Do Not Track",
+        "International and Specific Audiences"
+      ],
+      "checked": 9,
+      "agree": 9,
+      "found_but_not_covered": [],
+      "covered_but_not_found": [],
+      "unclear": [
+        "User Choice/Control"
+      ],
+      "seconds": 0.03
+    },
+    "policy_div_layout.html": {
+      "sections": 11,
+      "expected_sections": 12,
+      "found": [
+        "First Party Collection/Use",
+        "Third Party Sharing/Collection",
+        "User Choice/Control",
+        "User Access, Edit and Deletion",
+        "Data Retention",
+        "Data Security",
+        "Policy Change",
+        "Do Not Track",
+        "International and Specific Audiences",
+        "Other"
+      ],
+      "not_found": [],
+      "checked": 10,
+      "agree": 10,
+      "found_but_not_covered": [],
+      "covered_but_not_found": [],
+      "unclear": [],
+      "seconds": 0.11
+    }
+  },
+  "totals": {
+    "rules_and_model": {
+      "flagged": 16,
+      "correct": 16,
+      "wrong": 0,
+      "wrong_type": 0,
+      "truth": 22,
+      "truth_with_cue": 16,
+      "found": 16,
+      "found_with_cue": 16,
+      "in_review": 3,
+      "missed": 3,
+      "precision": 1.0,
+      "recall": 0.727,
+      "recall_with_cue": 1.0,
+      "false_alarm_pages": []
+    },
+    "model_only": {
+      "flagged": 41,
+      "correct": 19,
+      "wrong": 22,
+      "wrong_type": 0,
+      "truth": 22,
+      "truth_with_cue": 16,
+      "found": 19,
+      "found_with_cue": 16,
+      "in_review": 0,
+      "missed": 3,
+      "precision": 0.463,
+      "recall": 0.864,
+      "recall_with_cue": 1.0,
+      "false_alarm_pages": [
+        "test_shop.html",
+        "shop_clean.html",
+        "shop_urgency_scarcity.html",
+        "shop_social_proof.html",
+        "checkout_misdirection.html"
+      ]
+    },
+    "policy": {
+      "pages": 4,
+      "pages_matching": 4,
+      "categories_checked": 38,
+      "categories_agree": 38
+    }
+  },
+  "seconds": 1.9
+}

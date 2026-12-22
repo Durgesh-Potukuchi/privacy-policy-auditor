@@ -30,7 +30,8 @@ def cached_fetch(url):
 try:
     device = load_models()
 except Exception as e:
-    st.error("Could not load the models from the %s: %s" % (config.model_source(), e))
+    print("Model loading failed:", e)
+    st.error("Could not load the models.")
     st.stop()
 
 st.title("Privacy Policy Auditor")
@@ -78,7 +79,8 @@ def get_policy_text(key):
                 with st.expander("Text read from the page (%d characters)" % len(text)):
                     st.text(text[:config.PREVIEW_CHARS])
             except Exception as e:
-                st.error("Could not read that page: %s" % e)
+                print("Page reading failed:", e)
+                st.error("Could not read that page.")
     else:
         samples = config.list_samples()
         if not samples:
@@ -186,7 +188,8 @@ with tab_dark:
                 strings = web.html_to_interface_strings(html)
                 st.caption("%d short strings read from the page" % len(strings))
             except Exception as e:
-                st.error("Could not read that page: %s" % e)
+                print("Page reading failed:", e)
+                st.error("Could not read that page.")
 
     if st.button("Check for dark patterns", type="primary", disabled=not any(s.strip() for s in strings)):
         with st.spinner("Checking..."):

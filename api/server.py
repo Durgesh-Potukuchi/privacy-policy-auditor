@@ -45,18 +45,18 @@ def health():
 @app.post("/analyse")
 def analyse(req: PolicyRequest):
     if not req.text.strip():
-        raise HTTPException(400, "text is empty")
+        raise HTTPException(400, "Text is empty.")
     if len(req.text) > config.MAX_CHARS:
-        raise HTTPException(413, "text is longer than %d characters" % config.MAX_CHARS)
+        raise HTTPException(413, "Text is too long.")
     return analyse_policy(req.text, "privbert", req.tuned)
 
 
 @app.post("/dark-patterns")
 def dark_patterns(req: DarkRequest):
     if len(req.texts) > config.MAX_STRINGS:
-        raise HTTPException(413, "more than %d strings" % config.MAX_STRINGS)
+        raise HTTPException(413, "Too many texts.")
     if req.threshold is not None and not 0 < req.threshold < 1:
-        raise HTTPException(400, "threshold must be between 0 and 1")
+        raise HTTPException(400, "Threshold must be between 0 and 1.")
     res = check_dark_patterns(req.texts, req.threshold, req.use_rules)
     return {"n_checked": len(res),
             "n_flagged": sum(1 for r in res if r["status"] == "dark"),

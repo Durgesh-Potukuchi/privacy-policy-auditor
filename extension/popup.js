@@ -73,13 +73,12 @@ async function checkApi() {
     apiReady = true;
     pill.className = "pill ok";
     $("status-text").textContent = "Connected";
-    pill.title = "Local API at " + settings.apiUrl + ", running on " + d.device;
+    pill.title = "Connected";
     $("offline").hidden = true;
   } catch (e) {
     apiReady = false;
     pill.className = "pill bad";
     $("status-text").textContent = "Offline";
-    $("api-addr").textContent = settings.apiUrl;
     $("offline").hidden = false;
   }
   setButtons();
@@ -161,12 +160,12 @@ async function runInPage(func, args) {
 function friendlyError(e) {
   const m = String(e && e.message ? e.message : e);
   if (/cannot|access|permission|scripting|chrome:|about:|extensions gallery|webstore/i.test(m)) {
-    return "This page cannot be read. Browser pages, settings and add-on stores are protected.";
+    return "This page cannot be read.";
   }
   if (/fetch|network|failed/i.test(m)) {
-    return "API unreachable at " + settings.apiUrl + ".";
+    return "API unreachable.";
   }
-  return "Something went wrong: " + m;
+  return "Something went wrong. Please try again.";
 }
 
 // ---- dark patterns ----

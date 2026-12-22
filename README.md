@@ -144,7 +144,7 @@ device they run on.
 | --- | --- |
 | Policy audit | Analyses a policy from pasted text, a .txt file, a web address or the sample list. Shows counts per category, the categories not found, each section with its labels and evidence sentence, and CSV and JSON downloads |
 | Compare models | Runs the TF-IDF baseline and PrivBERT on the same policy and puts the counts side by side |
-| Dark pattern check | Checks strings you type (one per line) or the texts of a web page, with a status, type, probability and reason for each |
+| Dark pattern check | Checks strings you type (one per line) or the texts of a web page (read the same way as the extension does), with a status, type, probability and reason for each |
 | About | The evaluation results |
 
 The sidebar has three controls:
@@ -282,12 +282,37 @@ Running the dark pattern scan on the policy pages is also worth doing: nothing s
 | Jump to item | shop_urgency_scarcity.html | Scan, then click an item in the list | The page scrolls to that text and it flashes |
 | Clear highlights | shop_urgency_scarcity.html | After a scan, press Clear highlights | All red outlines disappear |
 | Protected page | about:addons or chrome://extensions | Scan this page | A message that the page cannot be read |
-| Settings | any page | Gear button, then Test connection | "Connected" with the API's cut-off |
+| Settings | any page | Gear button, then Test connection | "Connected" |
 | Dark mode | any page | Switch the system to dark mode | The popup and Settings page use dark colours |
+
+### Automatic evaluation
+
+The same pages can be scored without a browser or screenshots:
+
+    python -m auditor.evaluate
+
+It reads every page listed in `samples/pages/expected.json` the same way the extension does, runs the
+models, compares the output with the ground truth and prints a report. The report is also saved as
+`results/evaluation_<date>.md` and `results/evaluation_<date>.json`. It does not need the API or the page
+server, and takes a few seconds once the models are loaded.
+
+What it measures:
+
+| Part | Scores |
+| --- | --- |
+| Dark pattern pages | texts flagged, flagged and correct, flagged but not a dark pattern, precision, ground-truth dark patterns found (all, and those with a rule cue), found only under Needs review, missed, wrong type, pages with a false alarm |
+| Comparison | every dark pattern score twice: with the rules (what the extension shows) and with the model alone, so the effect of the rules is measured on each run |
+| Policy pages | sections read against the expected number, topics found, and how many of the expected covered and not-covered topics agree. Topics marked unclear in the ground truth are not scored |
+
+To add a test page, put it in `samples/pages/` and add an entry to `expected.json` with its dark
+patterns (text, type, whether a rule cue exists) or, for a policy, the topics covered and not covered.
+Run the evaluation before and after any change to the rules or the model and compare the two reports.
+
+The extension checks under Other checks are about the popup itself and still have to be done by hand.
 
 ### Latest results
 
-The run of 22 Dec 2026 is recorded in [results/test_run_2026-12-22.md](results/test_run_2026-12-22.md).
+The manual run of 22 Dec 2026 is recorded in [results/test_run_2026-12-22.md](results/test_run_2026-12-22.md).
 In short: 16 texts outlined across the six dark pattern pages, all 16 correct, with no false alarm on
 any page. Every dark pattern that has a rule cue was found with the right type. The three checkout items
 without a cue appeared under Needs review, and the three cookie banner tricks were missed. All four
@@ -306,6 +331,7 @@ policy audits matched the ground truth, and all the other checks passed.
 | tests/test_config.py | settings defaults, environment overrides and the data files |
 | tests/test_analysis.py | the policy audit and dark pattern check with the models |
 | tests/test_api.py | every API endpoint, bad requests and the CORS rule |
+| tests/test_evaluate.py | the evaluation script's matching and scoring, checked against the manual run of 22 Dec 2026 |
 | tests/test_hub.py | downloading and loading the models from Hugging Face |
 
 Tests that need the models are skipped unless a local copy is in `models/`. The Hugging Face test
@@ -343,7 +369,8 @@ environment variable.
 | AUDITOR_USER_AGENT | a desktop Chrome string | Browser name sent when fetching a page |
 | AUDITOR_POLICY_KEYWORDS | privacy,data protection,personal data | Words that mark a page or link as a privacy policy |
 | AUDITOR_RULES_FILE | auditor/data/rules.json | Dark pattern cue patterns and skip rules |
-| AUDITOR_SAMPLES_DIR | samples/ | Folder with the sample policies |
+| AUDITOR_SAMPLES_DIR | samples/ | Folder with the sample policies and test pages |
+| AUDITOR_RESULTS_DIR | results/ | Where the evaluation reports are saved |
 | HF_HOME | set by Hugging Face | Where the Hugging Face cache is kept |
 | HF_HUB_OFFLINE | not set | Set to 1 to use only the cache and never connect |
 
@@ -469,7 +496,8 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
         models.py       loads the models from models/ or Hugging Face and runs them
         analysis.py     the policy audit and the dark pattern check
         rules.py        dark pattern cues and skip rules
-        web.py          fetches pages and reads their text and links
+        web.py          fetches pages and reads their text and links, the same way as the extension
+        evaluate.py     scores the models on the test pages (python -m auditor.evaluate)
         data/           rules.json and categories.json
     app/                Streamlit app and its About text
     api/                FastAPI server; python -m api starts it
@@ -477,7 +505,7 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
     models/             optional local copy of the models, not stored in Git
     samples/            sample policies, test_shop.html, test_privacy.html and the example strings
         pages/          test pages with their ground truth (index.html, expected.json)
-    results/            recorded test runs
+    results/            recorded test runs and evaluation reports
     tests/              automated tests
 
 ## Troubleshooting
@@ -522,12 +550,9 @@ Planned work, roughly in order:
    pattern type directly, and calibrate the scores so that a 99% really means 99%. A new model replaces
    the current one only if it scores at least as well on the EC benchmark.
 3. Wider coverage. Sneaking, pre-ticked options, obstruction and consent-banner dark patterns.
-4. Automatic evaluation. A script that runs the models on every test page, compares the output with
-   expected.json and writes the scores, so the test run needs no manual checking.
-5. Optional baseline and clearer start-up errors. Start without the TF-IDF baseline, with only the
+4. Optional baseline and clearer start-up errors. Start without the TF-IDF baseline, with only the
    Compare models tab turned off, and a clear message for a missing or incomplete settings.json.
-6. Continuous integration. Run the tests on every push with GitHub Actions.
-7. Docker. `docker compose up` to start the app and the API together.
-8. Regulation checks. Map the audit results to the duties of India's Digital Personal Data Protection
+5. Continuous integration. Run the tests on every push with GitHub Actions.
+6. Docker. `docker compose up` to start the app and the API together.
+7. Regulation checks. Map the audit results to the duties of India's Digital Personal Data Protection
    Act 2023, such as notice, consent, retention and grievance redressal.
-9. Screenshots of the app and the extension in this README.

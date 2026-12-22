@@ -1,3 +1,4 @@
+import re
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
@@ -35,19 +36,34 @@ def html_to_policy_text(html):
     return title, "\n\n".join(blocks)
 
 
+SKIP_TAGS = ["script", "style", "noscript", "svg", "iframe", "template"]
+
+
+def hidden(tag):
+    style = (tag.get("style") or "").replace(" ", "").lower()
+    return tag.has_attr("hidden") or "display:none" in style or "visibility:hidden" in style
+
+
 def html_to_interface_strings(html, limit=None):
-    # short visible strings such as buttons, banners and timers
+    # short visible texts such as buttons, banners, timers and labels. Same steps as collectStrings in
+    # extension/content.js: every element with text of its own gives its whole text, once.
     limit = limit or config.MAX_PAGE_STRINGS
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "noscript", "svg"]):
+    for tag in soup(SKIP_TAGS):
         tag.decompose()
+    body = soup.body or soup
     seen = set()
     out = []
-    for s in soup.stripped_strings:
-        s = " ".join(s.split())
-        if 3 <= len(s) <= 200 and s.lower() not in seen:
-            seen.add(s.lower())
-            out.append(s)
+    for tag in body.find_all(True):
+        if hidden(tag) or any(hidden(p) for p in tag.parents if p.name):
+            continue
+        own = "".join(c for c in tag.find_all(string=True, recursive=False))
+        if not re.search(r"[A-Za-z0-9]", own):
+            continue
+        t = " ".join(tag.get_text(" ").split())
+        if 3 <= len(t) <= 200 and t.lower() not in seen:
+            seen.add(t.lower())
+            out.append(t)
         if len(out) >= limit:
             break
     return out
