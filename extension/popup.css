@@ -92,17 +92,6 @@ h1 { font-size: 15px; margin: 0; line-height: 1.2; }
 .card-title { font-weight: 600; margin-bottom: 2px; }
 .muted { color: var(--muted); font-size: 12px; }
 
-.code-row { display: flex; gap: 6px; align-items: stretch; margin: 8px 0; }
-.code-row code {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
 /* tabs */
 .tabs {
   display: grid;
@@ -356,3 +345,26 @@ details.review-box summary {
 details.review-box .list { margin-top: 8px; }
 details.review-box .note { margin-top: 6px; }
 body { padding-bottom: 14px; }
+
+/* header buttons */
+.top-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.top-right .icon-btn { padding: 2px 8px; font-size: 15px; line-height: 1.4; }
+
+/* options page */
+body.options { width: auto; max-width: 520px; margin: 24px auto; }
+.field { display: block; margin-bottom: 16px; }
+.field-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.field .note { display: block; margin-top: 4px; }
+.options .message { margin-top: 14px; }
+
+#retry { margin-top: 8px; }

@@ -4,9 +4,8 @@ import joblib
 import torch
 from huggingface_hub import hf_hub_download
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from auditor import config
 from auditor.config import PRACTICE_DIR, DARK_DIR, BASELINE_PATH, PRACTICE_REPO, DARK_REPO, BASELINE_FILE, pick_device
-
-BATCH = 16
 
 _cache = {}
 
@@ -55,8 +54,8 @@ def load_all():
 def run_transformer(m, texts, multi_label):
     out = []
     max_len = m["settings"]["max_len"]
-    for i in range(0, len(texts), BATCH):
-        enc = m["tokenizer"](texts[i:i + BATCH], truncation=True, max_length=max_len,
+    for i in range(0, len(texts), config.BATCH_SIZE):
+        enc = m["tokenizer"](texts[i:i + config.BATCH_SIZE], truncation=True, max_length=max_len,
                              padding=True, return_tensors="pt").to(m["device"])
         with torch.no_grad():
             logits = m["model"](**enc).logits.float().cpu()
@@ -92,4 +91,4 @@ def get_categories(model_name="privbert"):
 def get_thresholds(model_name="privbert", tuned=False):
     if model_name == "privbert" and tuned:
         return load_practice_model()["settings"]["thresholds"]
-    return [0.5] * len(get_categories(model_name))
+    return [config.PRACTICE_THRESHOLD] * len(get_categories(model_name))

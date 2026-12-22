@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy Auditor settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="options">
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="28" height="28">
+      <div>
+        <h1>Settings</h1>
+        <p class="sub">Privacy Policy Auditor</p>
+      </div>
+    </div>
+  </header>
+
+  <form id="form" class="panel" novalidate>
+    <label class="field">
+      <span class="field-label">API address</span>
+      <input id="api-url" type="text" spellcheck="false" autocomplete="off">
+      <span class="note">Must be on this computer (127.0.0.1 or localhost).</span>
+    </label>
+
+    <label class="field">
+      <span class="field-label">Dark pattern cut-off</span>
+      <input id="threshold" type="number" min="0.05" max="0.95" step="0.05">
+      <span class="note" id="threshold-note">Leave empty to use the API's cut-off.</span>
+    </label>
+
+    <div class="actions">
+      <button id="save" class="primary" type="submit">Save</button>
+      <button id="test" class="ghost" type="button">Test connection</button>
+      <button id="reset" class="ghost" type="button">Reset</button>
+    </div>
+    <p id="result" class="message" hidden></p>
+  </form>
+
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

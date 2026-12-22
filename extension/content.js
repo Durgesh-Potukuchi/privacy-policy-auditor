@@ -26,7 +26,6 @@ if (!window.__ppa) {
 
     // short visible texts such as buttons, banners, timers and labels
     function collectStrings(limit) {
-      limit = limit || 500;
       elementsByText = new Map();
       const out = [];
       for (const el of document.body.querySelectorAll("*")) {
@@ -105,31 +104,36 @@ if (!window.__ppa) {
       return blocks.join("\n\n");
     }
 
-    function privacyLinks() {
+    function mentionsPolicy(text, keywords) {
+      text = (text || "").toLowerCase();
+      return keywords.some(function (k) { return text.includes(k); });
+    }
+
+    function privacyLinks(keywords, maxLinks) {
       const links = [];
       for (const a of document.querySelectorAll("a[href]")) {
         const label = clean(a.innerText).toLowerCase();
         const href = a.href;
         if (!href.startsWith("http")) continue;
-        if (label.includes("privacy") || href.toLowerCase().includes("privacy")) {
+        if (mentionsPolicy(label, keywords) || mentionsPolicy(href, keywords)) {
           if (!links.some(function (l) { return l.url === href; })) {
             links.push({ url: href, label: clean(a.innerText) || href });
           }
         }
-        if (links.length >= 5) break;
+        if (links.length >= maxLinks) break;
       }
       return links;
     }
 
-    function policyInfo() {
+    function policyInfo(keywords, maxLinks) {
       const h1 = document.querySelector("h1");
-      const heading = (document.title + " " + location.href + " " + (h1 ? h1.innerText : "")).toLowerCase();
+      const heading = document.title + " " + location.href + " " + (h1 ? h1.innerText : "");
       return {
         url: location.href,
         title: document.title,
         text: policyText(),
-        links: privacyLinks(),
-        looksLikePolicy: /privacy|data protection|personal data/.test(heading)
+        links: privacyLinks(keywords, maxLinks),
+        looksLikePolicy: mentionsPolicy(heading, keywords)
       };
     }
 

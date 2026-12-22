@@ -11,8 +11,6 @@ th{background:#f6f8fa} .m{color:#666;font-size:13px} .t{color:#b3261e;font-size:
 <h1>Test pages</h1>
 <p>Made-up pages for testing the browser extension. Each table gives the ground truth, so you can compare it with what the
 extension reports. The same ground truth is in <a href="expected.json">expected.json</a>.</p>
-<p class="m">Serve this folder with <code>python3 -m http.server 8765 --bind 127.0.0.1</code> from the repository root and open
-<code>http://127.0.0.1:8765/samples/pages/</code>. Extensions cannot read file:// pages by default.</p>
 
 <h2>Dark patterns</h2>
 <p class="m">"Can be flagged" means the text contains one of the cue phrases in auditor/rules.py. Patterns without a fixed wording

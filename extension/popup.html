@@ -15,18 +15,17 @@
         <p class="sub">PrivBERT models on your machine</p>
       </div>
     </div>
-    <span id="status" class="pill checking" title="Local API status">
-      <span class="dot"></span><span id="status-text">Checking</span>
-    </span>
+    <div class="top-right">
+      <span id="status" class="pill checking" title="Local API status">
+        <span class="dot"></span><span id="status-text">Checking</span>
+      </span>
+      <button id="settings" class="icon-btn" title="Settings" aria-label="Settings">&#9881;</button>
+    </div>
   </header>
 
   <section id="offline" class="card warn" hidden>
-    <p class="card-title">The local API is not running</p>
-    <p class="muted">Start it from the project folder, then press Retry.</p>
-    <div class="code-row">
-      <code id="cmd">uvicorn api.server:app --port 8000</code>
-      <button id="copy" class="icon-btn" title="Copy command">Copy</button>
-    </div>
+    <p class="card-title">API unreachable</p>
+    <p class="muted">Nothing answered at <span id="api-addr"></span>.</p>
     <button id="retry" class="primary small">Retry</button>
   </section>
 
@@ -52,6 +51,7 @@
     <div id="policy-out" class="out"></div>
   </section>
 
+  <script src="settings.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

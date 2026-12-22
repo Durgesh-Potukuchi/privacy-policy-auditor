@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from api.server import app
+from auditor import config
 from tests.helpers import needs_models, sample_policy
 
 
@@ -21,7 +22,7 @@ def test_analyse():
 def test_bad_requests():
     with TestClient(app) as c:
         assert c.post("/analyse", json={"text": "  "}).status_code == 400
-        assert c.post("/analyse", json={"text": "a" * 400001}).status_code == 413
+        assert c.post("/analyse", json={"text": "a" * (config.MAX_CHARS + 1)}).status_code == 413
         assert c.post("/dark-patterns", json={"texts": ["x"], "threshold": 2}).status_code == 400
 
 
@@ -39,3 +40,12 @@ def test_cors_allows_extensions_only():
         assert c.options("/analyse", headers=h).headers.get("access-control-allow-origin") == "chrome-extension://abc"
         h["Origin"] = "https://evil.example.com"
         assert "access-control-allow-origin" not in c.options("/analyse", headers=h).headers
+
+
+@needs_models
+def test_health_sends_settings():
+    with TestClient(app) as c:
+        s = c.get("/health").json()["settings"]
+        assert s["dark_threshold"] == config.DARK_THRESHOLD
+        assert s["max_page_strings"] == config.MAX_PAGE_STRINGS
+        assert set(s["category_info"]) == set(c.get("/health").json()["categories"])

@@ -1,7 +1,7 @@
 import re
+from auditor import config
 
-MIN_LEN = 40
-MAX_LEN = 1200
+MAX_LEN = config.MAX_SEGMENT_CHARS
 
 
 def clean(text):

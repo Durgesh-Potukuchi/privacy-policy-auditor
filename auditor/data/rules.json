@@ -1,0 +1,57 @@
+{
+  "_note": "Cue patterns (regular expressions, case is ignored) for each dark pattern type, and the texts that are skipped before the model. Edit this file to change the rules without touching the code.",
+  "cues": {
+    "Urgency": [
+      "\\bhurry\\b",
+      "\\bends? (in|soon|today|tonight|at midnight)\\b",
+      "\\boffer ends\\b",
+      "\\bsale ends\\b",
+      "\\blast chance\\b",
+      "\\blimited[- ]time\\b",
+      "\\b\\d{1,2}:\\d{2}(:\\d{2})?\\b",
+      "\\bexpir(es|ing)\\b",
+      "\\b(today|tonight) only\\b",
+      "\\bdon'?t miss( out)?\\b",
+      "\\bact (now|fast)\\b",
+      "\\btime left\\b",
+      "\\bbefore it'?s (gone|too late)\\b",
+      "\\b\\d+\\s*(hrs?|hours?|mins?|minutes?|secs?|seconds?) left\\b",
+      "\\bclaim (it|yours|now) (now|before)\\b"
+    ],
+    "Scarcity": [
+      "\\bonly \\d+ (items? )?(left|remaining|in stock|available)\\b",
+      "\\b\\d+ (items? )?(left|remaining) in stock\\b",
+      "\\blow (in )?stock\\b",
+      "\\balmost (gone|sold out)\\b",
+      "\\bselling (out )?fast\\b",
+      "\\bfew (items )?left\\b",
+      "\\blimited (stock|quantity|quantities|availability)\\b",
+      "\\bin high demand\\b",
+      "\\bjust \\d+ left\\b",
+      "\\blast (one|few|item|piece)s?\\b"
+    ],
+    "Social proof": [
+      "\\b\\d+ (people|others|customers|shoppers|users|visitors)\\b.*\\b(looking|viewing|watching|bought|purchased|added|ordered|have this)\\b",
+      "\\b(bought|purchased|sold|ordered)\\b.*\\b(last|past) \\d+ (minutes?|hours?|days?)\\b",
+      "\\bin \\d+ (people'?s |other )?carts?\\b",
+      "\\bjust (bought|purchased|ordered)\\b",
+      "\\bpeople are (looking|viewing|watching)\\b",
+      "\\b(is|are) (viewing|looking at) this\\b"
+    ],
+    "Confirmshaming": [
+      "^no,? thanks?,? i\\b",
+      "^no,? i\\b",
+      "\\bi (don'?t|do not) (like|want|need|care about)\\b",
+      "\\bi'?d rather\\b",
+      "\\bi prefer (to )?(pay|paying)\\b",
+      "\\bi'?ll pay full price\\b",
+      "\\bi (hate|don'?t deserve)\\b"
+    ]
+  },
+  "skip": {
+    "price": "^((rs\\.?|inr|usd|eur|gbp|[₹$€£])?\\s*[\\d.,]+\\s*(rs\\.?|inr|usd|eur|gbp|[₹$€£]|/-)?\\s*)+$",
+    "product_detail": "^[A-Za-z][\\w ()/&-]{0,30}:\\s*\\S",
+    "product_detail_max_chars": 80,
+    "min_words": 2
+  }
+}

@@ -5,9 +5,6 @@ from pydantic import BaseModel
 from auditor import config, models
 from auditor.analysis import analyse_policy, check_dark_patterns
 
-MAX_CHARS = 400000
-MAX_STRINGS = 1000
-
 
 @asynccontextmanager
 async def lifespan(app):
@@ -35,29 +32,30 @@ class PolicyRequest(BaseModel):
 
 class DarkRequest(BaseModel):
     texts: list[str]
-    threshold: float = 0.5
+    threshold: float | None = None
     use_rules: bool = True
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "device": config.pick_device(), "categories": models.get_categories()}
+    return {"status": "ok", "device": config.pick_device(), "categories": models.get_categories(),
+            "settings": config.public_settings()}
 
 
 @app.post("/analyse")
 def analyse(req: PolicyRequest):
     if not req.text.strip():
         raise HTTPException(400, "text is empty")
-    if len(req.text) > MAX_CHARS:
-        raise HTTPException(413, "text is longer than %d characters" % MAX_CHARS)
+    if len(req.text) > config.MAX_CHARS:
+        raise HTTPException(413, "text is longer than %d characters" % config.MAX_CHARS)
     return analyse_policy(req.text, "privbert", req.tuned)
 
 
 @app.post("/dark-patterns")
 def dark_patterns(req: DarkRequest):
-    if len(req.texts) > MAX_STRINGS:
-        raise HTTPException(413, "more than %d strings" % MAX_STRINGS)
-    if not 0 < req.threshold < 1:
+    if len(req.texts) > config.MAX_STRINGS:
+        raise HTTPException(413, "more than %d strings" % config.MAX_STRINGS)
+    if req.threshold is not None and not 0 < req.threshold < 1:
         raise HTTPException(400, "threshold must be between 0 and 1")
     res = check_dark_patterns(req.texts, req.threshold, req.use_rules)
     return {"n_checked": len(res),

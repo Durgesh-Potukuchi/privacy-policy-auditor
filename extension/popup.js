@@ -1,19 +1,6 @@
-const API = "http://127.0.0.1:8000";
-const THRESHOLD = 0.5;
-const ext = typeof browser !== "undefined" ? browser : chrome;
-
-const CATEGORY_INFO = {
-  "First Party Collection/Use": "What the site itself collects and why",
-  "Third Party Sharing/Collection": "Sharing with, or collection by, other companies",
-  "User Choice/Control": "Opt-outs and choices you have",
-  "User Access, Edit and Deletion": "Seeing, correcting or deleting your data",
-  "Data Retention": "How long your data is kept",
-  "Data Security": "How your data is protected",
-  "Policy Change": "How you are told about changes",
-  "Do Not Track": "Response to Do Not Track signals",
-  "International and Specific Audiences": "Children, EU users and other groups",
-  "Other": "Introductions, contact details and general text"
-};
+// settings come from the options page (settings.js) and from the API's /health answer
+let settings = Object.assign({}, DEFAULT_SETTINGS);
+let server = null;
 
 const $ = function (id) { return document.getElementById(id); };
 const darkOut = $("dark-out");
@@ -79,30 +66,29 @@ async function checkApi() {
   pill.className = "pill checking";
   $("status-text").textContent = "Checking";
   try {
-    const r = await fetch(API + "/health");
+    const r = await fetch(settings.apiUrl + "/health");
     if (!r.ok) throw new Error("status " + r.status);
     const d = await r.json();
+    server = d.settings;
     apiReady = true;
     pill.className = "pill ok";
     $("status-text").textContent = "Connected";
-    pill.title = "Local API running on " + d.device;
+    pill.title = "Local API at " + settings.apiUrl + ", running on " + d.device;
     $("offline").hidden = true;
   } catch (e) {
     apiReady = false;
     pill.className = "pill bad";
     $("status-text").textContent = "Offline";
+    $("api-addr").textContent = settings.apiUrl;
     $("offline").hidden = false;
   }
   setButtons();
 }
 
 $("retry").addEventListener("click", checkApi);
-$("copy").addEventListener("click", async function () {
-  try {
-    await navigator.clipboard.writeText($("cmd").textContent);
-    $("copy").textContent = "Copied";
-    setTimeout(function () { $("copy").textContent = "Copy"; }, 1500);
-  } catch (e) {}
+$("settings").addEventListener("click", function () {
+  ext.runtime.openOptionsPage();
+  window.close();
 });
 
 // ---- tabs ----
@@ -153,7 +139,7 @@ async function saveState(part) {
 // ---- talking to the page and the API ----
 
 async function postJson(path, body) {
-  const r = await fetch(API + path, {
+  const r = await fetch(settings.apiUrl + path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
@@ -178,7 +164,7 @@ function friendlyError(e) {
     return "This page cannot be read. Browser pages, settings and add-on stores are protected.";
   }
   if (/fetch|network|failed/i.test(m)) {
-    return "Could not reach the local API. Check that it is still running.";
+    return "API unreachable at " + settings.apiUrl + ".";
   }
   return "Something went wrong: " + m;
 }
@@ -189,13 +175,15 @@ async function scanPage() {
   darkOut.replaceChildren(loading("Reading the page..."));
   $("scan").disabled = true;
   try {
-    const strings = await runInPage(function () { return window.__ppa.collectStrings(500); });
+    const strings = await runInPage(function (limit) { return window.__ppa.collectStrings(limit); }, [server.max_page_strings]);
     if (!strings || !strings.length) {
       darkOut.replaceChildren(message("", "No short texts were found on this page."));
       return;
     }
     darkOut.replaceChildren(loading("Checking " + strings.length + " texts..."));
-    const data = await postJson("/dark-patterns", { texts: strings, threshold: THRESHOLD });
+    const body = { texts: strings };
+    if (settings.threshold !== null) body.threshold = settings.threshold;
+    const data = await postJson("/dark-patterns", body);
     const byScore = function (a, b) { return b.probability - a.probability; };
     const flagged = data.results.filter(function (r) { return r.status === "dark"; }).sort(byScore);
     const review = data.results.filter(function (r) { return r.status === "review"; }).sort(byScore);
@@ -277,12 +265,13 @@ async function auditPolicy(force) {
   policyOut.replaceChildren(loading("Reading the page..."));
   $("audit").disabled = true;
   try {
-    const info = await runInPage(function () { return window.__ppa.policyInfo(); });
+    const info = await runInPage(function (keywords, maxLinks) { return window.__ppa.policyInfo(keywords, maxLinks); },
+      [server.policy_keywords, server.max_links]);
     if (!force && !info.looksLikePolicy) {
       renderLinks(info);
       return;
     }
-    if (info.text.length < 300) {
+    if (info.text.length < server.min_policy_chars) {
       policyOut.replaceChildren(message("error", "There is too little text on this page to audit."));
       return;
     }
@@ -334,7 +323,10 @@ function summarise(info, r) {
     .filter(function (c) { return r.category_counts[c] > 0; })
     .sort(function (a, b) { return r.category_counts[b] - r.category_counts[a]; })
     .map(function (c) { return { name: c, count: r.category_counts[c], evidence: best[c] ? best[c].evidence : "" }; });
+  const descriptions = {};
+  for (const c of Object.keys(r.category_counts)) descriptions[c] = server.category_info[c] || "";
   return {
+    descriptions: descriptions,
     title: info.title,
     url: info.url,
     segments: r.n_segments,
@@ -346,6 +338,7 @@ function summarise(info, r) {
 }
 
 function renderPolicy(p) {
+  const desc = p.descriptions || {};
   const parts = [pageLine(p.title, p.url)];
 
   const stats = el("div", "stats");
@@ -361,7 +354,7 @@ function renderPolicy(p) {
       const d = el("details", "cat");
       const s = el("summary");
       const name = el("span");
-      name.append(el("span", "cat-name", c.name), el("span", "cat-desc", CATEGORY_INFO[c.name] || ""));
+      name.append(el("span", "cat-name", c.name), el("span", "cat-desc", desc[c.name] || ""));
       s.append(name, el("span", "badge neutral", String(c.count)));
       d.append(s);
       if (c.evidence) {
@@ -381,7 +374,7 @@ function renderPolicy(p) {
     const chips = el("div", "chips");
     for (const m of p.missing) {
       const c = el("span", "chip", m);
-      c.title = CATEGORY_INFO[m] || "";
+      c.title = desc[m] || "";
       chips.append(c);
     }
     parts.push(chips);
@@ -400,6 +393,7 @@ $("audit").addEventListener("click", function () { auditPolicy(false); });
 (async function start() {
   const tabs = await ext.tabs.query({ active: true, currentWindow: true });
   tab = tabs[0];
+  settings = await loadSettings();
   const s = await loadState();
   if (s.dark) renderDark(s.dark);
   if (s.policy) renderPolicy(s.policy);

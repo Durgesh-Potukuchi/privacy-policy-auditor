@@ -1,8 +1,6 @@
 import re
 from difflib import SequenceMatcher
-
-# a quote counts as found when at least this share of its words match a stretch of the segment
-FUZZY_THRESHOLD = 0.85
+from auditor import config
 
 
 def normalize(text):
@@ -33,7 +31,8 @@ def find_part(seg_norm, part):
         r = SequenceMatcher(None, q_words, window).ratio()
         if r > best:
             best = r
-    if best >= FUZZY_THRESHOLD:
+    # a quote counts as found when at least this share of its words match a stretch of the segment
+    if best >= config.FUZZY_THRESHOLD:
         return "fuzzy", best
     return "not found", best
 

@@ -1,5 +1,6 @@
 import re
 import time
+from auditor import config
 from auditor.splitter import split_policy, clean_page_text
 from auditor.evidence import check_quote
 from auditor.rules import cue_type, skip_reason
@@ -62,7 +63,7 @@ def analyse_policy(text, model_name="privbert", tuned=False):
     no_category = sum(1 for r in results if not r["labels"])
     return {
         "model": MODEL_NAMES[model_name],
-        "thresholds": "tuned per category" if (tuned and model_name == "privbert") else "0.5",
+        "thresholds": "tuned per category" if (tuned and model_name == "privbert") else str(config.PRACTICE_THRESHOLD),
         "n_segments": len(results),
         "no_category": no_category,
         "no_category_share": round(no_category / len(results), 4) if results else 0.0,
@@ -73,10 +74,12 @@ def analyse_policy(text, model_name="privbert", tuned=False):
     }
 
 
-def check_dark_patterns(texts, threshold=0.5, use_rules=True):
+def check_dark_patterns(texts, threshold=None, use_rules=True):
     # status is "dark" (model confident and a known cue present), "review" (model confident, no cue),
     # "ok" (model not confident) or "skipped" (prices, product details and single words, never sent to the model).
     # use_rules=False gives the plain model output, as in the evaluation.
+    if threshold is None:
+        threshold = config.DARK_THRESHOLD
     texts = [t.strip() for t in texts if t.strip()]
     results = []
     to_check = []

@@ -31,7 +31,6 @@ try:
     device = load_models()
 except Exception as e:
     st.error("Could not load the models from the %s: %s" % (config.model_source(), e))
-    st.caption("See the Models section of the README.")
     st.stop()
 
 st.title("Privacy Policy Auditor")
@@ -40,15 +39,15 @@ st.caption("Privacy policy audit and dark pattern detection with fine-tuned Priv
 with st.sidebar:
     st.header("Settings")
     tuned = st.checkbox("Use tuned per-category thresholds", value=False,
-                        help="The paper reports the plain 0.5 cut-off. Tuned thresholds changed almost nothing.")
-    dark_threshold = st.slider("Dark pattern cut-off", 0.05, 0.95, 0.5, 0.05)
+                        help="Off uses the same cut-off (%.2f) for every category. Tuned thresholds changed almost nothing."
+                        % config.PRACTICE_THRESHOLD)
+    dark_threshold = st.slider("Dark pattern cut-off", 0.05, 0.95, config.DARK_THRESHOLD, 0.05)
     use_rules = st.checkbox("Use cue rules for dark patterns", value=True,
                             help="Flags a text only when the model is confident and it contains a known cue "
                                  "(urgency, scarcity, social proof, confirmshaming). Turn off to see the plain model output.")
     st.write("Running on:", device)
     st.write("Models from:", config.model_source())
-    st.write("Practice model: PrivBERT, micro F1 0.847 on OPP-115")
-    st.write("Dark pattern model: PrivBERT, accuracy 0.971 on the EC set")
+    st.caption("Model results are in the About tab.")
 
 
 def get_policy_text(key):
@@ -72,15 +71,14 @@ def get_policy_text(key):
                 title, text = web.html_to_policy_text(html)
                 name = title or final_url
                 links = web.find_privacy_links(html, final_url)
-                if links and "privacy" not in final_url.lower():
+                if links and not web.looks_like_policy(final_url):
                     st.info("This page links to a privacy policy. You may want to open one of these instead:")
-                    for l in links[:5]:
+                    for l in links:
                         st.code(l)
                 with st.expander("Text read from the page (%d characters)" % len(text)):
-                    st.text(text[:5000])
+                    st.text(text[:config.PREVIEW_CHARS])
             except Exception as e:
                 st.error("Could not read that page: %s" % e)
-                st.caption("Some sites block automated requests. Copy the text and use Paste text instead.")
     else:
         samples = config.list_samples()
         if not samples:
@@ -175,10 +173,10 @@ with tab_dark:
     mode = st.radio("Input", ["Type strings, one per line", "Web address"], horizontal=True)
     strings = []
     if mode == "Type strings, one per line":
-        raw = st.text_area("Strings", height=200,
-                           value="Only 2 left in stock - order soon!\nHurry, sale ends in 09:59\n"
-                                 "No thanks, I don't want to save money\nFree shipping on orders over Rs 499\n"
-                                 "Add to cart")
+        examples = ""
+        if config.DARK_EXAMPLES_PATH.exists():
+            examples = config.DARK_EXAMPLES_PATH.read_text(encoding="utf-8").strip()
+        raw = st.text_area("Strings", height=200, value=examples)
         strings = raw.split("\n")
     else:
         url = st.text_input("Page address", key="dark_url")
@@ -206,22 +204,4 @@ with tab_dark:
         st.download_button("Download as CSV", df.to_csv(index=False), "dark_pattern_check.csv", "text/csv")
 
 with tab_about:
-    st.markdown("""
-The policy audit splits a policy into segments and labels each one with the ten OPP-115 practice categories,
-using PrivBERT fine-tuned on all 3,729 labelled OPP-115 segments. For every label it shows the sentence the
-model scores highest, and checks that this sentence really appears in the segment.
-
-Results from the study (5 policy-grouped folds, 3 seeds):
-
-| Model | Micro F1 | Macro F1 |
-| --- | --- | --- |
-| TF-IDF + Logistic Regression | 0.775 | 0.765 |
-| TF-IDF + Linear SVM | 0.778 | 0.756 |
-| RoBERTa-base | 0.831 | 0.806 |
-| PrivBERT | 0.847 | 0.824 |
-
-The dark pattern check uses PrivBERT fine-tuned on the EC dark-pattern set (2,356 shopping-site strings),
-which reached about 0.97 accuracy under four different train/test split protocols.
-
-Limits: English only, text only (no screenshots), and Data Retention is the weakest category (F1 0.63).
-""")
+    st.markdown(config.ABOUT_PATH.read_text(encoding="utf-8"))

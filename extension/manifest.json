@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Privacy Policy Auditor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Checks pages for dark patterns and audits privacy policies with PrivBERT models running on your own machine.",
   "icons": {
     "16": "icons/icon16.png",
@@ -24,8 +24,13 @@
     "storage"
   ],
   "host_permissions": [
-    "http://127.0.0.1:8000/*"
+    "http://127.0.0.1/*",
+    "http://localhost/*"
   ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "privacy-policy-auditor@durgesh-potukuchi",
