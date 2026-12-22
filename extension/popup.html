@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy Auditor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" width="28" height="28">
+      <div>
+        <h1>Privacy Policy Auditor</h1>
+        <p class="sub">PrivBERT models on your machine</p>
+      </div>
+    </div>
+    <span id="status" class="pill checking" title="Local API status">
+      <span class="dot"></span><span id="status-text">Checking</span>
+    </span>
+  </header>
+
+  <section id="offline" class="card warn" hidden>
+    <p class="card-title">The local API is not running</p>
+    <p class="muted">Start it from the project folder, then press Retry.</p>
+    <div class="code-row">
+      <code id="cmd">uvicorn api.server:app --port 8000</code>
+      <button id="copy" class="icon-btn" title="Copy command">Copy</button>
+    </div>
+    <button id="retry" class="primary small">Retry</button>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="dark" role="tab">Dark patterns</button>
+    <button class="tab" data-tab="policy" role="tab">Privacy policy</button>
+  </nav>
+
+  <section id="panel-dark" class="panel">
+    <p class="hint">Finds pressure tactics on this page, such as fake urgency, low-stock warnings and guilt-trip buttons.</p>
+    <div class="actions">
+      <button id="scan" class="primary" disabled>Scan this page</button>
+      <button id="clear" class="ghost" disabled>Clear highlights</button>
+    </div>
+    <div id="dark-out" class="out"></div>
+  </section>
+
+  <section id="panel-policy" class="panel" hidden>
+    <p class="hint">Checks which data practices a privacy policy covers, and which it never mentions.</p>
+    <div class="actions">
+      <button id="audit" class="primary" disabled>Audit privacy policy</button>
+    </div>
+    <div id="policy-out" class="out"></div>
+  </section>
+
+  <footer>Page text is sent only to 127.0.0.1 and never leaves your computer.</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
