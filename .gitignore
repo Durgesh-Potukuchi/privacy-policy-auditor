@@ -12,3 +12,10 @@ models/*
 samples/private/
 scripts/upload_models.py
 scripts/link_models.sh
+
+# local settings for docker compose
+.env
+
+# extension packages made for signing
+*.zip
+*.xpi

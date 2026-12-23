@@ -1,0 +1,27 @@
+# docker compose up -d     start the API in the background
+# docker compose stop      stop it
+# docker compose logs -f   follow the log (the first start downloads the models)
+services:
+  api:
+    build: .
+    image: privacy-policy-auditor-api
+    container_name: privacy-policy-auditor-api
+    # bound to 127.0.0.1 so only this computer can reach the API
+    ports:
+      - "127.0.0.1:${AUDITOR_PORT:-8000}:8000"
+    # other settings can go in a .env file next to this one, for example AUDITOR_DARK_THRESHOLD, or
+    # HF_TOKEN when the model repositories on Hugging Face are private. The port inside the container
+    # stays 8000 (the listed values below win); AUDITOR_PORT only changes the port on this computer
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AUDITOR_HOST: 0.0.0.0
+      AUDITOR_PORT: "8000"
+      AUDITOR_DEVICE: cpu
+    volumes:
+      - hf-cache:/home/user/.cache/huggingface
+    restart: "no"
+
+volumes:
+  hf-cache:

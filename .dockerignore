@@ -1,0 +1,14 @@
+.venv
+.git
+.github
+.pytest_cache
+models
+data
+results
+samples
+extension
+app
+tests
+scripts
+**/__pycache__
+.env

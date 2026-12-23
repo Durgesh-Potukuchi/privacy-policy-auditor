@@ -19,19 +19,20 @@ detection. I fine-tuned and evaluated the models myself, and they are hosted on 
 5. [Hardware](#hardware)
 6. [Streamlit app](#streamlit-app)
 7. [Local API](#local-api)
-8. [Browser extension](#browser-extension)
-9. [Test pages](#test-pages)
-10. [Automated tests](#automated-tests)
-11. [Settings](#settings)
-12. [Using your own models](#using-your-own-models)
-13. [How the policy audit works](#how-the-policy-audit-works)
-14. [How dark pattern detection works](#how-dark-pattern-detection-works)
-15. [Results](#results)
-16. [Project layout](#project-layout)
-17. [Troubleshooting](#troubleshooting)
-18. [Limits](#limits)
-19. [Licence](#licence)
-20. [Roadmap](#roadmap)
+8. [Run the API with Docker](#run-the-api-with-docker)
+9. [Browser extension](#browser-extension)
+10. [Test pages](#test-pages)
+11. [Automated tests](#automated-tests)
+12. [Settings](#settings)
+13. [Using your own models](#using-your-own-models)
+14. [How the policy audit works](#how-the-policy-audit-works)
+15. [How dark pattern detection works](#how-dark-pattern-detection-works)
+16. [Results](#results)
+17. [Project layout](#project-layout)
+18. [Troubleshooting](#troubleshooting)
+19. [Limits](#limits)
+20. [Licence](#licence)
+21. [Roadmap](#roadmap)
 
 ## What it does
 
@@ -193,6 +194,58 @@ Example with curl:
 
     curl -s http://127.0.0.1:8000/dark-patterns -H "Content-Type: application/json" \
          -d '{"texts": ["Only 2 left in stock!", "Add to cart", "Rs 2,499"]}'
+
+## Run the API with Docker
+
+Instead of activating the Python environment, the API can run in a container that you start and stop
+whenever you need it. This needs a Docker engine: Docker Desktop or OrbStack on macOS, Docker Desktop on
+Windows, Docker Engine on Linux. OrbStack works with the same commands.
+
+### First time
+
+1. Start the Docker engine (open Docker Desktop or OrbStack) and wait until it is running.
+2. If the model repositories on Hugging Face are private, create `.env` next to `compose.yaml` with one
+   line, `HF_TOKEN=` followed by a Hugging Face read token (see Private models below).
+3. In the project folder, build the image and start the API:
+
+       docker compose up -d --build
+
+4. Follow the log while the models download (about 1 GB, once):
+
+       docker compose logs -f
+
+   It is ready when the log shows `Uvicorn running on http://0.0.0.0:8000` with no "Model loading
+   failed" line above it. Press Control + C to stop following the log; the API keeps running.
+
+### Every time after that
+
+| To | Run |
+| --- | --- |
+| Start the API | `docker compose up -d` (takes seconds, works offline) |
+| Check it | `docker compose ps` (STATUS says healthy when the models are loaded) |
+| See its output | `docker compose logs -f` (Control + C stops watching, not the API) |
+| Stop the API | `docker compose stop` |
+| Rebuild after changing the code | `docker compose up -d --build` |
+
+Run each command on its own line. Control + C never stops the container, because `up -d` runs it in the
+background; only `docker compose stop` (or `down`) does. The Docker engine must be running for any of
+these commands; if it is not, they fail with "failed to connect to the docker API".
+
+The API is at http://127.0.0.1:8000, the same address the extension uses by default, and only this
+computer can reach it. Do not run `python -m api` at the same time, because both use port 8000.
+
+### Details
+
+| | |
+| --- | --- |
+| Image | `privacy-policy-auditor-api`, roughly 1.5 to 2 GB (Python 3.12, CPU-only PyTorch, the packages, the `auditor` and `api` code) |
+| Models | downloaded on the first start into the Docker volume `hf-cache`, about 1 GB. Together with the image, about 2.5 to 3 GB in all |
+| Speed | CPU only. Docker on a Mac cannot use the Apple GPU, so long policies take noticeably longer than with `python -m api` |
+| Settings | put any `AUDITOR_` setting in a `.env` file next to `compose.yaml` (kept out of Git), for example `AUDITOR_PORT=9000` to use another port on this computer or `AUDITOR_DARK_THRESHOLD=0.7` |
+| Private models | if the model repositories on Hugging Face are private, the container cannot download them without a login. Put a read token in `.env` as `HF_TOKEN=hf_...`. On Hugging Face, Settings, Access Tokens, a Fine-grained token with read access to only the two model repositories is the safest choice. The `.env` file is kept out of Git; never commit the token |
+| Removing | `docker compose down` removes the container; add `-v` to delete the downloaded models too, and `docker image rm privacy-policy-auditor-api` to delete the image |
+
+The Streamlit app is not in the image; run it from the Python environment as before.
 
 ## Browser extension
 
@@ -521,6 +574,8 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
     samples/            sample policies, test_shop.html, test_privacy.html and the example strings
         pages/          test pages with their ground truth (index.html, expected.json)
     results/            recorded test runs and evaluation reports
+    Dockerfile          the API as a container image
+    compose.yaml        starts and stops that container (docker compose up -d)
     tests/              automated tests
     .github/workflows/  the GitHub Actions test workflow
 
@@ -536,6 +591,9 @@ benchmark suggests, which is why the app adds the cue rules. The results on the 
 | A web address does not load in the app | Some sites block automated requests. Paste the policy text instead |
 | The app says "Could not load the models." or the extension says "Models not loaded" | The terminal running the app or the API shows the reason, for example a missing key in settings.json |
 | The Compare models tab says "Baseline model not available." | The baseline file is missing from models/ and from the Hugging Face repository. Everything else still works |
+| A docker command says "failed to connect to the docker API" | The Docker engine is not running. Open Docker Desktop or OrbStack and try again |
+| A docker command says "no such service: #" | A `#` comment was pasted with the command. Run the command without the comment |
+| `docker compose logs` shows "401" or "Repository Not Found" | The model repositories are private. Make them public on Hugging Face, or add `HF_TOKEN` to `.env` (see Run the API with Docker), then `docker compose restart` |
 | The extension says API unreachable | Start the API, then press Retry. If it runs on another port, set that address in the extension's Settings |
 | The extension cannot read a page | Browser pages, settings and add-on stores are protected. Local files must be served over http as shown under Test pages |
 | A test page does not open | The page server is not running, or it was started from another folder. Start it from the repository root |
@@ -568,6 +626,6 @@ Planned work, roughly in order:
    pattern type directly, and calibrate the scores so that a 99% really means 99%. A new model replaces
    the current one only if it scores at least as well on the EC benchmark.
 3. Wider coverage. Sneaking, pre-ticked options, obstruction and consent-banner dark patterns.
-4. Docker. `docker compose up` to start the app and the API together.
+4. Docker for the Streamlit app too. The API already runs in Docker (see Run the API with Docker).
 5. Regulation checks. Map the audit results to the duties of India's Digital Personal Data Protection
    Act 2023, such as notice, consent, retention and grievance redressal.

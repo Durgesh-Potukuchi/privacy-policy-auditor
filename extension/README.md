@@ -93,6 +93,26 @@ Firefox:
 A temporary add-on is removed when Firefox closes, so load it again after a restart. The first time,
 Firefox may ask you to allow the extension to access the page; allow it.
 
+Firefox, permanently: Firefox keeps only extensions signed by Mozilla. Signing is free and the extension
+does not have to be public:
+
+1. Make the zip, from the `extension` folder:
+
+       cd extension
+       zip -r ../privacy-policy-auditor.zip . -x ".*"
+
+2. Sign in at addons.mozilla.org/developers, choose Submit a New Add-on, then "On your own" (this keeps
+   it unlisted: it is signed but not shown in the store). Upload the zip. The automatic checks run, and
+   the signed `.xpi` file can be downloaded once they pass.
+3. In Firefox open `about:addons`, click the gear button, choose Install Add-on From File and pick the
+   `.xpi`. It stays installed after restarts.
+
+For a new version, raise `version` in `manifest.json` and repeat the steps; installing the new `.xpi`
+replaces the old one. The manifest declares `data_collection_permissions` as `none`, which Mozilla
+requires for new extensions: page text goes only to the API address in Settings, which is on your own
+computer by default. If the extension ever sends data to a server you run, this must change before
+signing.
+
 After changing any extension file, click the reload button on the extension's card (Chrome) or Reload
 (Firefox).
 
